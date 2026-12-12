@@ -57,15 +57,8 @@
 </head>
 <body x-data="{ showMenuScroll: false }">
     @include('storefront.partials.top-banner')
+    @include('storefront.partials.flash-banner')
     @include('storefront.partials.header')
-
-    @if (session('success') || session('status'))
-        <div class="container pt-3">
-            <div class="alert alert-success mb-0" role="alert">
-                {{ session('success') ?? session('status') }}
-            </div>
-        </div>
-    @endif
 
     @yield('content')
 
@@ -85,6 +78,7 @@
     <script src="{{ asset('kalles/libs/flickity/flickity.pkgd.min.js') }}"></script>
     <script src="{{ asset('kalles/js/main.js') }}"></script>
     <script src="{{ asset('kalles/js/app.js') }}"></script>
+    <script src="{{ asset('kalles/js/mini-cart.js') }}"></script>
     @stack('scripts')
 </body>
 </html>

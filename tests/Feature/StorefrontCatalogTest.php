@@ -188,7 +188,7 @@ it('shows a catalog product by slug and returns 404 for inactive products', func
         ->assertOk()
         ->assertSee('Amber Night')
         ->assertSee('Warm amber notes.')
-        ->assertSee(__('storefront.product.add_to_cart_coming_soon'));
+        ->assertSee(__('storefront.product.add_to_cart'));
 
     $this->get(route('shop.show', $inactive->slug))
         ->assertNotFound();

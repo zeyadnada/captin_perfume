@@ -2,10 +2,10 @@
 
 ## Current Position
 
-- Roadmap phase: Phase 5 in progress (Customer accounts + Product catalog complete)
-- Current modules: Admin (CoolAdmin) + Localization + Kalles storefront (home-classic chrome + catalog)
-- Status: Home Classic full Blade port (demo sections kept for styling review)
-- Next pending: Phase 5 – Shopping cart (after optional home-classic cleanup)
+- Roadmap phase: Phase 5 in progress (Customer accounts + Product catalog + Shopping cart complete)
+- Current modules: Admin (CoolAdmin) + Localization + Kalles storefront (home-classic chrome + catalog + session cart)
+- Status: Session shopping cart live (PDP add, cart page, mini-cart); checkout deferred
+- Next pending: Phase 5 – Checkout, then customer addresses
 
 ## Completed Work
 
@@ -173,11 +173,21 @@ Verification:
 - **Home Classic full port:** near-literal `dist/home-classic.html` → `storefront/home.blade.php` with shared chrome from `header2`, classic footer, top banner, popup, and full `card-model` (quick view / cart / search / account offcanvas).
 - Demo sections (trending, blog, Instagram, shipping, mega menus) kept temporarily for full styling experience; cleanup deferred.
 - Laravel session locale drives Kalles built-in RTL/LTR (`bootstrap-rtl` / `app-rtl`, `html dir`); demo LTR/RTL footer toggle removed.
-- Add-to-cart UI disabled as coming soon (cart deferred to next Phase 5 task).
 - Auth/account inherit home-classic chrome; `public/malefashion` removed.
 - EN/AR storefront `shop` and `product` translation keys retained; hero uses `storefront.home.*`.
 - Feature tests: `StorefrontCatalogTest` + customer auth coverage; Pint formatting passes.
 
+### Phase 5 - Shopping Cart
+
+- Session cart (`App\Support\Cart`) keyed by `product_variant_id` → quantity; no cart DB tables.
+- Public routes: `GET/POST /cart`, `PATCH/DELETE /cart/{variant}` (guest-friendly).
+- Stock-aware validation against `availableQuantity()`; does **not** bump `reserved_quantity` (deferred to checkout).
+- Catalog rules: only active sellable variants; invalid/out-of-stock lines pruned on resolve.
+- PDP add-to-cart form with Alpine-tracked `variant_id`; cart page from Kalles `shopping-cart.html`.
+- Live mini-cart offcanvas + header/footer count badges; checkout CTA disabled (coming soon).
+- EN/AR `storefront.cart.*` and cart flash strings.
+- Feature tests: `StorefrontCartTest` (add, merge, stock ceiling, unavailable, update/remove, page/badge).
+
 ## Known Pending Items
 
-- Phase 5 – Shopping cart, checkout, customer addresses.
+- Phase 5 – Checkout, customer addresses.

@@ -442,7 +442,47 @@ One definition of “on sale publicly” prevents drift (e.g. show allowing a pr
 Public URLs stay readable and stable (`?brand=maison-rose`). Admin filters can keep using ids; storefront prefers slugs for SEO and shareable links.
 
 **Why not implement add-to-cart here?**  
-Roadmap order is catalog → cart → checkout. A working button without reservation/session cart would lie to the shopper. Disabled CTA documents the next step without fake behavior.
+Roadmap order is catalog → cart → checkout. Catalog shipped with a disabled CTA; cart is implemented in the next Phase 5 section.
+
+---
+
+## Phase 5 — Shopping Cart (Session)
+
+**Tasks:** Guest-friendly session cart; PDP add-to-cart; cart page + mini-cart chrome; stock validation without inventory reservation; EN/AR strings; feature tests. Checkout remains coming soon.
+
+### How the session cart works
+
+```mermaid
+flowchart LR
+  PdpForm["PDP POST"] --> CartCtrl["CartController"]
+  CartCtrl --> SessionBag["session cart array"]
+  SessionBag --> CartHelper["App Support Cart"]
+  CartHelper --> Resolve["content prune + prices"]
+  Resolve --> CartPage["cart index"]
+  Resolve --> MiniCart["header offcanvas"]
+```
+
+1. **Session bag, not a table** — Lines are `variant_id => quantity` in `session('cart')`. Guests and customers share the same bag for this phase; DB carts / login merge can wait until orders exist.
+2. **`App\Support\Cart`** — Thin helper (add/update/remove/content). Bound as a singleton; a View Composer shares it with the storefront layout for badge + mini-cart.
+3. **Live price, validate stock** — Unit price comes from the variant on render. Add/update check `availableQuantity()` including existing cart qty. We do **not** increment `reserved_quantity` yet — that belongs with checkout/orders so abandoned carts do not lock inventory.
+4. **Prune on resolve** — `content()` drops inactive/out-of-catalog/out-of-stock lines and clamps qty to available stock so the UI never lies.
+5. **Form Requests** — `StoreCartItemRequest` / `UpdateCartItemRequest` use `withValidator` after-hooks for sellable + stock rules (keeps controllers thin).
+
+### Topics
+
+| Concept | Why here |
+|---------|----------|
+| Session cart array | Persist lines without schema until orders |
+| DI `Cart` singleton | Same instance for controller + views |
+| View Composer | Header/footer/mini-cart always see current cart |
+| `availableQuantity()` | Respect reserved stock without mutating it |
+| Coming-soon checkout CTA | Honest UI until Phase 5 checkout |
+
+**Why session instead of DB?**  
+Checkout and addresses are next. A session cart ships guest shopping with zero migrations and matches public catalog browsing. Persist-to-user can be added when orders need durable lines.
+
+**Why not reserve stock on add?**  
+`reserved_quantity` is for real holds (checkout/payment). Holding stock for every session add would over-reserve abandoned carts; validate availability now, reserve later.
 
 ---
 
@@ -541,5 +581,6 @@ flowchart TD
 14. `Product::forCatalog()` + `ProductVariant::scopeActive()` + shop filters/`when`/`whereHas`
 15. `{product:slug}` binding vs admin id binding + `route('shop.show', $slug)`
 16. Kalles shop/PDP Blade + Laravel-driven Kalles RTL/LTR + `StorefrontCatalogTest`
+17. Session `Cart` helper + View Composer + cart Form Requests + `StorefrontCartTest`
 
-**Not used yet (later phases):** Shopping cart/session, checkout, customer addresses, Events/Listeners, Jobs/Queues, API Sanctum, email verification, password reset emails. Volume unit is still `Rule::in` (not an Enum).
+**Not used yet (later phases):** Checkout, customer addresses, inventory reservation on hold, Events/Listeners, Jobs/Queues, API Sanctum, email verification, password reset emails. Volume unit is still `Rule::in` (not an Enum).

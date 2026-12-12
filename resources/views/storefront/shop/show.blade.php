@@ -71,12 +71,14 @@
                     class="col-md-6 mt-5 mt-md-0 product-details"
                     @if ($variants->isNotEmpty())
                         x-data="{
+                            variantId: {{ (int) $selectedVariant->id }},
                             volume: @js($selectedVariant->display_name),
                             price: @js(number_format((float) $selectedVariant->price, 2, '.', '')),
                             compareAt: @js($hasSale ? number_format((float) $selectedVariant->compare_at_price, 2, '.', '') : ''),
                             inStock: {{ $initialStock > 0 ? 'true' : 'false' }},
                             stockQty: {{ max($initialStock, 0) }},
-                            selectVariant(volume, price, compareAt, inStock, stockQty) {
+                            selectVariant(variantId, volume, price, compareAt, inStock, stockQty) {
+                                this.variantId = variantId;
                                 this.volume = volume;
                                 this.price = price;
                                 this.compareAt = compareAt;
@@ -87,6 +89,11 @@
                                 const compareEl = document.getElementById('product-compare-price');
                                 const qtyEl = document.getElementById('product-quantity');
                                 const stockEl = document.getElementById('product-stock-status');
+                                const variantInput = document.getElementById('cart-variant-id');
+
+                                if (variantInput) {
+                                    variantInput.value = String(variantId);
+                                }
 
                                 priceEl.textContent = '$' + price;
                                 if (compareAt && parseFloat(compareAt) > parseFloat(price)) {
@@ -153,6 +160,7 @@
                                         class="d-inline-block rounded-circle square-xs d-flex align-items-center justify-content-center"
                                         :class="{ 'active': volume === @js($variant->display_name) }"
                                         x-on:click.prevent="selectVariant(
+                                            {{ (int) $variant->id }},
                                             @js($variant->display_name),
                                             @js(number_format((float) $variant->price, 2, '.', '')),
                                             @js($variantHasSale ? number_format((float) $variant->compare_at_price, 2, '.', '') : ''),
@@ -167,24 +175,44 @@
                         </div>
                     @endif
 
-                    <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
-                        <div class="input-step border border-dark rounded-pill">
-                            <button type="button" class="minus material-shadow text-dark fw-bold" aria-label="{{ __('storefront.product.decrease_quantity') }}">–</button>
-                            <input
-                                type="number"
-                                id="product-quantity"
-                                class="product-quantity fw-bold fs-6"
-                                value="1"
-                                min="1"
-                                max="{{ max($initialStock, 1) }}"
-                                aria-label="{{ __('storefront.product.quantity') }}"
+                    @if ($selectedVariant)
+                        <form
+                            action="{{ route('cart.store') }}"
+                            method="POST"
+                            class="d-flex flex-wrap align-items-center gap-2 mt-4"
+                            data-add-to-cart
+                        >
+                            @csrf
+                            <input type="hidden" name="variant_id" id="cart-variant-id" value="{{ $selectedVariant->id }}">
+                            <div class="input-step border border-dark rounded-pill">
+                                <button type="button" class="minus material-shadow text-dark fw-bold" aria-label="{{ __('storefront.product.decrease_quantity') }}">–</button>
+                                <input
+                                    type="number"
+                                    name="quantity"
+                                    id="product-quantity"
+                                    class="product-quantity fw-bold fs-6"
+                                    value="{{ old('quantity', 1) }}"
+                                    min="1"
+                                    max="{{ max($initialStock, 1) }}"
+                                    aria-label="{{ __('storefront.product.quantity') }}"
+                                >
+                                <button type="button" class="plus material-shadow text-dark fw-bold" aria-label="{{ __('storefront.product.increase_quantity') }}">+</button>
+                            </div>
+                            <button
+                                type="submit"
+                                class="btn btn-teal text-uppercase rounded-pill min-w-150"
+                                x-bind:disabled="! inStock"
                             >
-                            <button type="button" class="plus material-shadow text-dark fw-bold" aria-label="{{ __('storefront.product.increase_quantity') }}">+</button>
-                        </div>
-                        <button type="button" class="btn btn-teal text-uppercase rounded-pill min-w-150" disabled>
-                            {{ __('storefront.product.add_to_cart_coming_soon') }}
-                        </button>
-                    </div>
+                                {{ __('storefront.product.add_to_cart') }}
+                            </button>
+                        </form>
+                        @error('variant_id')
+                            <p class="text-danger mt-2 mb-0">{{ $message }}</p>
+                        @enderror
+                        @error('quantity')
+                            <p class="text-danger mt-2 mb-0">{{ $message }}</p>
+                        @enderror
+                    @endif
 
                     <p id="product-stock-status" class="mt-3 mb-0">
                         @if ($initialStock > 0)

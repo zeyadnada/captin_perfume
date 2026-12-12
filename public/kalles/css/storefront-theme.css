@@ -165,6 +165,34 @@ a.text-teal:hover {
     color: var(--perfume-on-accent) !important;
 }
 
+/* Flash banners (success / error) */
+.t_header.flash-success {
+    background-color: #2f6b4f !important;
+}
+
+.t_header.flash-error {
+    background-color: var(--perfume-sale) !important;
+}
+
+/* Mini-cart AJAX loading overlay */
+#shoppingCartOffcanvas {
+    position: fixed;
+}
+
+#shoppingCartOffcanvas .mini-cart-loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(28, 20, 24, 0.35);
+}
+
+#shoppingCartOffcanvas .mini-cart-loading-overlay[hidden] {
+    display: none !important;
+}
+
 /* Product cards / media */
 .product-card-media {
     background: var(--perfume-well) !important;

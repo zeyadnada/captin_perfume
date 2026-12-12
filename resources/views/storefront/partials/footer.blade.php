@@ -198,10 +198,10 @@
             <h6 class="fw-medium fs-12 pt-2 mb-0">Wishlist</h6>
         </a>
         <a data-bs-toggle="offcanvas" href="#shoppingCartOffcanvas" aria-controls="shoppingCartOffcanvas">
-            <div class="toolbar_icon text-center icon4">
-                <span class="position-absolute top-0 tag">5</span>
+            <div class="toolbar_icon text-center icon4 position-relative">
+                <span class="position-absolute top-0 tag">{{ $cart->count() }}</span>
             </div>
-            <h6 class="fw-medium fs-12 pt-2 ms-2 mb-0">Cart</h6>
+            <h6 class="fw-medium fs-12 pt-2 ms-2 mb-0">{{ __('storefront.cart.title') }}</h6>
         </a>
         <a data-bs-toggle="offcanvas" href="#accountOffcanvas">
             <div class="toolbar_icon text-center icon5"></div>
