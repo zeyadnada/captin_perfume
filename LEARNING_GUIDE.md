@@ -486,6 +486,52 @@ Checkout and addresses are next. A session cart ships guest shopping with zero m
 
 ---
 
+## Phase 5 — Checkout
+
+**Tasks:** Guest + customer checkout form; place a cash-on-delivery order from the session cart; snapshot address and line items; reserve stock; confirmation page; EN/AR strings; feature tests. Saved addresses stay next.
+
+### How placing an order works
+
+```mermaid
+flowchart TD
+  CartCta["Cart / mini-cart"] --> CheckoutForm["GET /checkout"]
+  CheckoutForm --> PlaceOrder["POST /checkout"]
+  PlaceOrder --> FormRequest["PlaceOrderRequest"]
+  FormRequest --> Service["CheckoutService transaction"]
+  Service --> Locks["lockForUpdate variants + stocks"]
+  Locks --> Recheck["Recheck sellable + available qty"]
+  Recheck --> Persist["orders + order_items snapshots"]
+  Persist --> Reserve["reserved_quantity += qty"]
+  Reserve --> Clear["Clear session cart"]
+  Clear --> Confirm["GET /checkout/success"]
+```
+
+1. **Orders are durable; the cart is not** — Checkout copies live cart lines into `order_items` so later price or name edits cannot rewrite history.
+2. **Nullable `user_id`** — Guests can buy without an account. Logged-in customers are attached to the same `orders` table.
+3. **Address snapshot, not an address book** — Delivery fields live on the order. Saved customer addresses come in the next Phase 5 task.
+4. **Transaction + `lockForUpdate`** — Two shoppers can pass cart validation together. Checkout re-reads stock under row locks before reserving.
+5. **Reserve, do not deduct** — COD is unpaid. `reserved_quantity` hides units from other shoppers via `availableQuantity()`. Physical deduction and stock movements wait for fulfillment.
+6. **Confirmation access** — The placing session may open the success URL. The owning customer may reopen it. Anyone else gets 404.
+
+### Topics
+
+| Concept | Why here |
+|---------|----------|
+| `CheckoutService` | Multi-table place-order logic, not simple CRUD |
+| DB transaction | Order, items, and reservation succeed or fail together |
+| `lockForUpdate` | Prevent overselling the last units |
+| Snapshot columns | Historical orders stay readable if catalog rows change |
+| Enums for status/payment | Keep pending / COD values explicit |
+| Session last-order key | Guests can see confirmation without an account |
+
+**Why a service here?**  
+Cart mutations are session writes. Placing an order writes orders, items, and stock together. A focused service keeps the controller thin without adding a repository layer.
+
+**Why not deduct stock at checkout?**  
+The customer has not paid yet, and Phase 6 still owns fulfillment. Reservation is the hold; the ledger records a physical out-movement when the order is fulfilled.
+
+---
+
 ## Phase 5 — Kalles Storefront Redesign (Catalog UI)
 
 **Tasks:** Replace MaleFashion customer UI with curated Kalles assets; rebuild storefront layout/chrome; rebuild shop listing + PDP; restyle home/auth/account; wire Laravel locale into Kalles built-in RTL/LTR; remove `public/malefashion`. Backend catalog contracts unchanged.
@@ -559,6 +605,7 @@ flowchart TD
     publicShop[GET_shop] --> forCatalog[Product_forCatalog_scope]
     forCatalog --> shopIndex[Filters_sort_paginate]
     forCatalog --> shopShow["Slug_binding_plus_abort_unless"]
+    checkoutPost[POST_checkout] --> checkoutTx[CheckoutService_transaction_lock_reserve]
 ```
 
 ---
@@ -582,5 +629,6 @@ flowchart TD
 15. `{product:slug}` binding vs admin id binding + `route('shop.show', $slug)`
 16. Kalles shop/PDP Blade + Laravel-driven Kalles RTL/LTR + `StorefrontCatalogTest`
 17. Session `Cart` helper + View Composer + cart Form Requests + `StorefrontCartTest`
+18. Checkout `PlaceOrderRequest` + `CheckoutService` transaction/`lockForUpdate` + order snapshots + `StorefrontCheckoutTest`
 
-**Not used yet (later phases):** Checkout, customer addresses, inventory reservation on hold, Events/Listeners, Jobs/Queues, API Sanctum, email verification, password reset emails. Volume unit is still `Rule::in` (not an Enum).
+**Not used yet (later phases):** Customer addresses, inventory deduction on fulfillment, Events/Listeners, Jobs/Queues, API Sanctum, email verification, password reset emails. Volume unit is still `Rule::in` (not an Enum).

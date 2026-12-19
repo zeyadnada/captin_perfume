@@ -71,8 +71,8 @@
         <a href="{{ route('cart.index') }}" class="btn btn-light w-100 rounded-pill text-uppercase fw-semibold" style="letter-spacing: 4px; font-size: 11px;">
             {{ __('storefront.cart.view_cart') }}
         </a>
-        <button type="button" class="btn btn-info w-100 rounded-pill text-uppercase fw-semibold" style="letter-spacing: 4px; font-size: 11px;" disabled>
-            {{ __('storefront.cart.checkout_coming_soon') }}
-        </button>
+        <a href="{{ route('checkout.create') }}" class="btn btn-info w-100 rounded-pill text-uppercase fw-semibold" style="letter-spacing: 4px; font-size: 11px;">
+            {{ __('storefront.cart.checkout') }}
+        </a>
     </div>
 </div>

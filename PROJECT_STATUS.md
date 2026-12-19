@@ -2,10 +2,10 @@
 
 ## Current Position
 
-- Roadmap phase: Phase 5 in progress (Customer accounts + Product catalog + Shopping cart complete)
-- Current modules: Admin (CoolAdmin) + Localization + Kalles storefront (home-classic chrome + catalog + session cart)
-- Status: Session shopping cart live (PDP add, cart page, mini-cart); checkout deferred
-- Next pending: Phase 5 – Checkout, then customer addresses
+- Roadmap phase: Phase 5 in progress (Customer accounts + Product catalog + Shopping cart + Checkout complete)
+- Current modules: Admin (CoolAdmin) + Localization + Kalles storefront (home-classic chrome + catalog + session cart + COD checkout)
+- Status: Guest and customer checkout live (place order, reserve stock, confirmation); customer addresses deferred
+- Next pending: Phase 5 – Customer addresses
 
 ## Completed Work
 
@@ -188,6 +188,18 @@ Verification:
 - EN/AR `storefront.cart.*` and cart flash strings.
 - Feature tests: `StorefrontCartTest` (add, merge, stock ceiling, unavailable, update/remove, page/badge).
 
+### Phase 5 - Checkout
+
+- Guests and logged-in customers can check out from the session cart.
+- Checkout page adapted from Kalles `checkout.html`: billing/contact fields, order notes, live order summary, cash on delivery.
+- Place Order creates `orders` + `order_items` with snapshotted customer, address, product name, SKU, and price.
+- Payment is cash on delivery with pending payment status; shipping and tax are 0 in this phase.
+- Order placement runs in a DB transaction with `lockForUpdate`, rechecks sellable stock, increments `reserved_quantity`, and clears the cart. Physical quantity is unchanged until fulfillment.
+- Confirmation page at `GET /checkout/success/{order_number}`; visible to the placing session or the owning customer.
+- Cart page and mini-cart checkout CTAs enabled.
+- EN/AR `storefront.checkout.*` strings.
+- Feature tests: `StorefrontCheckoutTest`.
+
 ## Known Pending Items
 
-- Phase 5 – Checkout, customer addresses.
+- Phase 5 – Customer addresses.

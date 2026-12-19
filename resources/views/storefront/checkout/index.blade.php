@@ -1,0 +1,263 @@
+@extends('layouts.storefront')
+
+@section('content')
+    <div
+        style="background-image: url('{{ asset('kalles/images/shopping-cart/shopping-cart-head.jpg') }}'); background-size: cover; background-position: center;"
+        class="position-relative"
+    >
+        <div class="position-absolute top-0 start-0 right-0 bottom-0 bg-dark w-100 opacity-50"></div>
+        <div class="container">
+            <div class="text-white text-center py-5 position-relative">
+                <h4 class="fs-20 fw-medium text-uppercase mb-0">{{ __('storefront.checkout.title') }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <section>
+        <div class="container">
+            <div class="row my-5">
+                <div class="col-md-6 col-lg-7">
+                    <h3 class="border-bottom pb-3 mb-0">{{ __('storefront.checkout.billing_details') }}</h3>
+                    <div class="filter-title mb-4 bg-teal" style="width: 134px;"></div>
+
+                    @guest
+                        <p class="mb-4">
+                            {{ __('storefront.checkout.login_hint') }}
+                            <a href="{{ route('login') }}" class="text-teal">{{ __('storefront.checkout.login_link') }}</a>
+                        </p>
+                    @endguest
+
+                    @if ($errors->any())
+                        <div class="alert alert-danger" role="alert">
+                            <ul class="mb-0 ps-3">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <form action="{{ route('checkout.store') }}" method="POST" class="form-comman" id="checkout-form">
+                        @csrf
+                        <div class="row g-3">
+                            <div class="col-lg-6">
+                                <label class="fw-medium mb-2" for="first_name">{{ __('storefront.checkout.first_name') }} *</label>
+                                <input
+                                    class="form-control rounded-pill @error('first_name') is-invalid @enderror"
+                                    id="first_name"
+                                    name="first_name"
+                                    type="text"
+                                    value="{{ old('first_name', $prefill['first_name'] ?? '') }}"
+                                    autocomplete="given-name"
+                                    required
+                                >
+                            </div>
+                            <div class="col-lg-6">
+                                <label class="fw-medium mb-2" for="last_name">{{ __('storefront.checkout.last_name') }} *</label>
+                                <input
+                                    class="form-control rounded-pill @error('last_name') is-invalid @enderror"
+                                    id="last_name"
+                                    name="last_name"
+                                    type="text"
+                                    value="{{ old('last_name', $prefill['last_name'] ?? '') }}"
+                                    autocomplete="family-name"
+                                    required
+                                >
+                            </div>
+                            <div class="col-12 mt-4">
+                                <label class="fw-medium mb-2" for="company">
+                                    {{ __('storefront.checkout.company') }}
+                                    ({{ __('storefront.checkout.optional') }})
+                                </label>
+                                <input
+                                    class="form-control rounded-pill @error('company') is-invalid @enderror"
+                                    id="company"
+                                    name="company"
+                                    type="text"
+                                    value="{{ old('company') }}"
+                                    autocomplete="organization"
+                                >
+                            </div>
+                            <div class="col-12 mt-4">
+                                <label class="fw-medium mb-2" for="country">{{ __('storefront.checkout.country') }} *</label>
+                                <input
+                                    class="form-control rounded-pill @error('country') is-invalid @enderror"
+                                    id="country"
+                                    name="country"
+                                    type="text"
+                                    value="{{ old('country') }}"
+                                    autocomplete="country-name"
+                                    required
+                                >
+                            </div>
+                            <div class="col-12 mt-4">
+                                <label class="fw-medium mb-2" for="address_line1">{{ __('storefront.checkout.address_line1') }} *</label>
+                                <input
+                                    class="form-control rounded-pill @error('address_line1') is-invalid @enderror"
+                                    id="address_line1"
+                                    name="address_line1"
+                                    type="text"
+                                    value="{{ old('address_line1') }}"
+                                    placeholder="{{ __('storefront.checkout.address_line1_placeholder') }}"
+                                    autocomplete="address-line1"
+                                    required
+                                >
+                                <input
+                                    class="form-control rounded-pill mt-3 @error('address_line2') is-invalid @enderror"
+                                    id="address_line2"
+                                    name="address_line2"
+                                    type="text"
+                                    value="{{ old('address_line2') }}"
+                                    placeholder="{{ __('storefront.checkout.address_line2') }} ({{ __('storefront.checkout.optional') }})"
+                                    autocomplete="address-line2"
+                                >
+                            </div>
+                            <div class="col-12 mt-4">
+                                <label class="fw-medium mb-2" for="city">{{ __('storefront.checkout.city') }} *</label>
+                                <input
+                                    class="form-control rounded-pill @error('city') is-invalid @enderror"
+                                    id="city"
+                                    name="city"
+                                    type="text"
+                                    value="{{ old('city') }}"
+                                    autocomplete="address-level2"
+                                    required
+                                >
+                            </div>
+                            <div class="col-12 mt-4">
+                                <label class="fw-medium mb-2" for="state">{{ __('storefront.checkout.state') }} *</label>
+                                <input
+                                    class="form-control rounded-pill @error('state') is-invalid @enderror"
+                                    id="state"
+                                    name="state"
+                                    type="text"
+                                    value="{{ old('state') }}"
+                                    autocomplete="address-level1"
+                                    required
+                                >
+                            </div>
+                            <div class="col-12 mt-4">
+                                <label class="fw-medium mb-2" for="postal_code">{{ __('storefront.checkout.postal_code') }} *</label>
+                                <input
+                                    class="form-control rounded-pill @error('postal_code') is-invalid @enderror"
+                                    id="postal_code"
+                                    name="postal_code"
+                                    type="text"
+                                    value="{{ old('postal_code') }}"
+                                    autocomplete="postal-code"
+                                    required
+                                >
+                            </div>
+                            <div class="col-12 mt-4">
+                                <label class="fw-medium mb-2" for="phone">{{ __('storefront.checkout.phone') }} *</label>
+                                <input
+                                    class="form-control rounded-pill @error('phone') is-invalid @enderror"
+                                    id="phone"
+                                    name="phone"
+                                    type="text"
+                                    value="{{ old('phone', $prefill['phone'] ?? '') }}"
+                                    autocomplete="tel"
+                                    required
+                                >
+                            </div>
+                            <div class="col-12 mt-4">
+                                <label class="fw-medium mb-2" for="email">{{ __('storefront.checkout.email') }} *</label>
+                                <input
+                                    class="form-control rounded-pill @error('email') is-invalid @enderror"
+                                    id="email"
+                                    name="email"
+                                    type="email"
+                                    value="{{ old('email', $prefill['email'] ?? '') }}"
+                                    autocomplete="email"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="mt-5 pt-md-3">
+                            <h3 class="border-bottom pb-3 mb-0">{{ __('storefront.checkout.shipping_details') }}</h3>
+                            <div class="filter-title mb-4 bg-teal" style="width: 134px;"></div>
+                            <div class="col-12">
+                                <label class="fw-medium mb-2" for="notes">
+                                    {{ __('storefront.checkout.notes') }}
+                                    ({{ __('storefront.checkout.optional') }})
+                                </label>
+                                <textarea
+                                    class="form-control @error('notes') is-invalid @enderror"
+                                    style="border-radius: 20px;"
+                                    id="notes"
+                                    name="notes"
+                                    placeholder="{{ __('storefront.checkout.notes_placeholder') }}"
+                                    rows="6"
+                                >{{ old('notes') }}</textarea>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="col-md-6 col-lg-5 mt-5 mt-md-0">
+                    <div class="checkout-order">
+                        <h3 class="border-bottom pb-3 mb-0 fs-22">{{ __('storefront.checkout.your_order') }}</h3>
+                        <div class="filter-title mb-4 bg-teal" style="width: 134px;"></div>
+                        <div class="d-flex justify-content-between fw-medium border-bottom mb-0 p-2">
+                            <h6 class="mb-0 lh-lg">{{ __('storefront.checkout.product') }}</h6>
+                            <h6 class="mb-0 lh-lg">{{ __('storefront.checkout.subtotal') }}</h6>
+                        </div>
+                        @foreach ($items as $item)
+                            <div class="d-flex justify-content-between fw-medium border-bottom mb-0 p-2">
+                                <h6 class="mb-0 lh-lg">
+                                    <span class="fw-normal">{{ $item->product()->name }}</span>
+                                    × {{ $item->quantity }}
+                                    <span class="d-block fs-13 text-muted fw-normal">
+                                        {{ __('storefront.cart.volume', ['volume' => $item->variant->display_name]) }}
+                                    </span>
+                                </h6>
+                                <p class="mb-0 lh-lg">${{ number_format($item->lineTotal(), 2) }}</p>
+                            </div>
+                        @endforeach
+                        <div class="d-flex justify-content-between fw-medium border-bottom mb-0 p-2">
+                            <h6 class="mb-0 lh-lg">{{ __('storefront.checkout.subtotal') }}</h6>
+                            <p class="mb-0 lh-lg">${{ number_format($subtotal, 2) }}</p>
+                        </div>
+                        <div class="d-flex justify-content-between fw-medium border-bottom mb-0 p-2">
+                            <h6 class="mb-0 lh-lg">{{ __('storefront.checkout.shipping') }}</h6>
+                            <p class="mb-0 lh-lg">{{ __('storefront.checkout.shipping_free') }}</p>
+                        </div>
+                        <div class="d-flex justify-content-between fw-medium border-bottom mb-0 p-2">
+                            <h6 class="mb-0 lh-lg">{{ __('storefront.checkout.total') }}</h6>
+                            <p class="mb-0 lh-lg">${{ number_format($subtotal, 2) }}</p>
+                        </div>
+
+                        <div class="form-check py-3 mb-0 border-bottom">
+                            <input class="form-check-input" type="radio" name="payment_method_display" id="cashOnDelivery" checked disabled>
+                            <label class="form-check-label fw-medium fs-13" for="cashOnDelivery">
+                                {{ __('storefront.checkout.cash_on_delivery') }}
+                            </label>
+                        </div>
+                        <p class="p-3 fs-13 checkout-bg mb-0">{{ __('storefront.checkout.cash_on_delivery_help') }}</p>
+
+                        <p class="py-2">{{ __('storefront.checkout.privacy') }}</p>
+                        <div class="form-check">
+                            <input
+                                class="form-check-input @error('terms') is-invalid @enderror"
+                                type="checkbox"
+                                value="1"
+                                id="terms"
+                                name="terms"
+                                form="checkout-form"
+                                @checked(old('terms'))
+                                required
+                            >
+                            <label class="form-check-label" for="terms">
+                                {{ __('storefront.checkout.terms') }} *
+                            </label>
+                        </div>
+                        <button type="submit" form="checkout-form" class="btn btn-teal my-3 px-5 py-3 fw-bold w-100 rounded-pill mb-3 text-uppercase">
+                            {{ __('storefront.checkout.place_order') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+@endsection

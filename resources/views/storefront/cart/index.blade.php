@@ -158,9 +158,9 @@
                         <div class="col-md-6 text-md-end mt-4 mt-md-0">
                             <h5 class="text-uppercase">{{ __('storefront.cart.subtotal') }} : ${{ number_format($subtotal, 2) }}</h5>
                             <p class="text-muted mb-3">{{ __('storefront.cart.taxes_note') }}</p>
-                            <button type="button" class="btn btn-teal px-5 py-2 rounded-pill mb-3 text-uppercase" disabled>
-                                {{ __('storefront.cart.checkout_coming_soon') }}
-                            </button>
+                            <a href="{{ route('checkout.create') }}" class="btn btn-teal px-5 py-2 rounded-pill mb-3 text-uppercase">
+                                {{ __('storefront.cart.checkout') }}
+                            </a>
                             <div>
                                 <img src="{{ asset('kalles/images/shopping-cart/cart_image.png') }}" style="width: 300px;" alt="">
                             </div>
