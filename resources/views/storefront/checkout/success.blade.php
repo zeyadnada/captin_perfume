@@ -57,9 +57,6 @@
 
                     <h5 class="mb-3">{{ __('storefront.checkout.success_delivery') }}</h5>
                     <p class="mb-1">{{ $order->customerName() }}</p>
-                    @if ($order->company)
-                        <p class="mb-1">{{ $order->company }}</p>
-                    @endif
                     <p class="mb-1">{{ $order->address_line1 }}</p>
                     @if ($order->address_line2)
                         <p class="mb-1">{{ $order->address_line2 }}</p>

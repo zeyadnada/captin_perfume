@@ -19,7 +19,6 @@ return new class extends Migration
             $table->string('last_name');
             $table->string('email')->index();
             $table->string('phone');
-            $table->string('company')->nullable();
             $table->string('address_line1');
             $table->string('address_line2')->nullable();
             $table->string('city');

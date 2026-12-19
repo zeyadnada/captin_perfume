@@ -488,7 +488,7 @@ Checkout and addresses are next. A session cart ships guest shopping with zero m
 
 ## Phase 5 — Checkout
 
-**Tasks:** Guest + customer checkout form; place a cash-on-delivery order from the session cart; snapshot address and line items; reserve stock; confirmation page; EN/AR strings; feature tests. Saved addresses stay next.
+**Tasks:** Guest + customer checkout form; place a cash-on-delivery order from the session cart; snapshot address and line items; reserve stock; confirmation page; EN/AR strings; feature tests. Saved addresses are the next Phase 5 task.
 
 ### How placing an order works
 
@@ -508,7 +508,7 @@ flowchart TD
 
 1. **Orders are durable; the cart is not** — Checkout copies live cart lines into `order_items` so later price or name edits cannot rewrite history.
 2. **Nullable `user_id`** — Guests can buy without an account. Logged-in customers are attached to the same `orders` table.
-3. **Address snapshot, not an address book** — Delivery fields live on the order. Saved customer addresses come in the next Phase 5 task.
+3. **Address snapshot, not an address book** — Delivery fields live on the order. The address book is a separate reusable list for logged-in customers.
 4. **Transaction + `lockForUpdate`** — Two shoppers can pass cart validation together. Checkout re-reads stock under row locks before reserving.
 5. **Reserve, do not deduct** — COD is unpaid. `reserved_quantity` hides units from other shoppers via `availableQuantity()`. Physical deduction and stock movements wait for fulfillment.
 6. **Confirmation access** — The placing session may open the success URL. The owning customer may reopen it. Anyone else gets 404.
@@ -529,6 +529,44 @@ Cart mutations are session writes. Placing an order writes orders, items, and st
 
 **Why not deduct stock at checkout?**  
 The customer has not paid yet, and Phase 6 still owns fulfillment. Reservation is the hold; the ledger records a physical out-movement when the order is fulfilled.
+
+---
+
+## Phase 5 — Customer Addresses
+
+**Tasks:** Logged-in address book; one default address; checkout picker and save-this-address; guests still type at checkout; order snapshots stay independent of the book.
+
+### How saved addresses relate to orders
+
+```mermaid
+flowchart TD
+  AccountBook["Account address book"] --> DefaultAddr["Default address"]
+  DefaultAddr --> CheckoutPrefill["Checkout prefill / picker"]
+  CheckoutPrefill --> SubmittedFields["Submitted checkout fields"]
+  GuestForm["Guest typed address"] --> SubmittedFields
+  SubmittedFields --> OrderSnapshot["orders snapshot columns"]
+  SubmittedFields --> SaveBook{"save_address?"}
+  SaveBook -->|yes| AccountBook
+```
+
+1. **Address book vs snapshot** — `addresses` is reusable account data. `orders` keeps a frozen copy of the delivery details used for that purchase.
+2. **Logged-in only** — Guests have no `user_id` to own an address. They still must enter delivery details, and those details are snapshotted on the order.
+3. **Ownership Policy** — `AddressPolicy` checks `$address->user_id === $user->id` so one customer cannot edit another customer's row.
+4. **One default** — Setting a default, creating the first address, or deleting the current default runs in a transaction so two defaults cannot remain.
+5. **Checkout still posts fields** — The picker only fills the form. Place Order snapshots whatever was submitted, even if the shopper edited a saved address.
+
+### Topics
+
+| Concept | Why here |
+|---------|----------|
+| `addresses.user_id` | Saved addresses belong to an account |
+| `is_default` | Checkout can prefill without asking every time |
+| `AddressPolicy` | Customer-owned rows, not Spatie admin permissions |
+| `AddressService` | Default-flag writes touch more than one row |
+| Order snapshot columns | Later address-book edits must not rewrite history |
+
+**Why not store `address_id` on the order?**  
+The order must remain readable if the saved address is later changed or deleted. Snapshot columns already do that.
 
 ---
 
@@ -601,6 +639,8 @@ flowchart TD
     authStaff --> policies[Policy_checks]
     storefrontAuth[Storefront_login_register] --> customerUser[User_with_zero_roles]
     customerUser --> accountPage[account_show_update]
+    accountPage --> addressBook[AddressPolicy_plus_default_flag]
+    addressBook --> checkoutPrefill[Checkout_saved_address_picker]
     customerUser -->|admin_URL| staffForbidden[staff_middleware_403]
     publicShop[GET_shop] --> forCatalog[Product_forCatalog_scope]
     forCatalog --> shopIndex[Filters_sort_paginate]
@@ -630,5 +670,6 @@ flowchart TD
 16. Kalles shop/PDP Blade + Laravel-driven Kalles RTL/LTR + `StorefrontCatalogTest`
 17. Session `Cart` helper + View Composer + cart Form Requests + `StorefrontCartTest`
 18. Checkout `PlaceOrderRequest` + `CheckoutService` transaction/`lockForUpdate` + order snapshots + `StorefrontCheckoutTest`
+19. Customer addresses `AddressPolicy` + default-flag transaction + checkout picker + `StorefrontAddressTest`
 
-**Not used yet (later phases):** Customer addresses, inventory deduction on fulfillment, Events/Listeners, Jobs/Queues, API Sanctum, email verification, password reset emails. Volume unit is still `Rule::in` (not an Enum).
+**Not used yet (later phases):** Inventory deduction on fulfillment, Events/Listeners, Jobs/Queues, API Sanctum, email verification, password reset emails. Volume unit is still `Rule::in` (not an Enum).

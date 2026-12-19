@@ -12,7 +12,7 @@
         </div>
     </section>
 
-    <section class="pb-5">
+    <section class="storefront-account">
         <div class="container">
             <div class="row justify-content-center">
                 <div class="col-lg-5 col-md-7">
@@ -20,11 +20,11 @@
                         <h3 class="mb-2">{{ __('storefront.auth.login_title') }}</h3>
                         <p class="text-muted mb-4">{{ __('storefront.auth.login_subtitle') }}</p>
 
-                        <form method="post" action="{{ route('login.store') }}">
+                        <form method="post" action="{{ route('login.store') }}" class="form-comman">
                             @csrf
 
                             <div class="mb-3">
-                                <label class="form-label" for="email">{{ __('storefront.auth.email') }}</label>
+                                <label class="fw-medium mb-2" for="email">{{ __('storefront.auth.email') }}</label>
                                 <input
                                     id="email"
                                     type="email"
@@ -33,7 +33,7 @@
                                     autocomplete="email"
                                     required
                                     autofocus
-                                    class="form-control @error('email') is-invalid @enderror"
+                                    class="form-control rounded-pill @error('email') is-invalid @enderror"
                                 >
                                 @error('email')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -41,14 +41,14 @@
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label" for="password">{{ __('storefront.auth.password') }}</label>
+                                <label class="fw-medium mb-2" for="password">{{ __('storefront.auth.password') }}</label>
                                 <input
                                     id="password"
                                     type="password"
                                     name="password"
                                     autocomplete="current-password"
                                     required
-                                    class="form-control @error('password') is-invalid @enderror"
+                                    class="form-control rounded-pill @error('password') is-invalid @enderror"
                                 >
                                 @error('password')
                                     <div class="invalid-feedback">{{ $message }}</div>

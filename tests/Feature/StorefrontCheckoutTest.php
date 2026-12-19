@@ -66,7 +66,6 @@ function checkoutPayload(array $overrides = []): array
     return array_merge([
         'first_name' => 'Nour',
         'last_name' => 'Hassan',
-        'company' => null,
         'country' => 'Egypt',
         'address_line1' => '12 Nile Street',
         'address_line2' => 'Apt 4',
@@ -99,7 +98,8 @@ it('shows the checkout page for a guest with items in the cart', function () {
         ->assertSee('Checkout Rose')
         ->assertSee('$160.00')
         ->assertSee(__('storefront.checkout.cash_on_delivery'))
-        ->assertSee(__('storefront.checkout.place_order'));
+        ->assertSee(__('storefront.checkout.place_order'))
+        ->assertDontSee('name="company"', false);
 });
 
 it('links the cart and mini-cart to checkout', function () {

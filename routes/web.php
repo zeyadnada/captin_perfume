@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\LoginController as AdminLoginController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Storefront\AccountController;
+use App\Http\Controllers\Storefront\AddressController;
 use App\Http\Controllers\Storefront\Auth\LoginController as StorefrontLoginController;
 use App\Http\Controllers\Storefront\Auth\RegisterController;
 use App\Http\Controllers\Storefront\CartController;
@@ -57,6 +58,11 @@ Route::post('/logout', [StorefrontLoginController::class, 'destroy'])
 Route::middleware('auth')->group(function () {
     Route::get('/account', [AccountController::class, 'show'])->name('account.show');
     Route::put('/account', [AccountController::class, 'update'])->name('account.update');
+
+    Route::prefix('account')->name('account.')->group(function () {
+        Route::resource('addresses', AddressController::class)->except(['show']);
+        Route::patch('/addresses/{address}/default', [AddressController::class, 'makeDefault'])->name('addresses.default');
+    });
 });
 
 Route::prefix('admin')->name('admin.')->group(function () {

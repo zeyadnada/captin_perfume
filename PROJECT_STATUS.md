@@ -2,10 +2,10 @@
 
 ## Current Position
 
-- Roadmap phase: Phase 5 in progress (Customer accounts + Product catalog + Shopping cart + Checkout complete)
-- Current modules: Admin (CoolAdmin) + Localization + Kalles storefront (home-classic chrome + catalog + session cart + COD checkout)
-- Status: Guest and customer checkout live (place order, reserve stock, confirmation); customer addresses deferred
-- Next pending: Phase 5 – Customer addresses
+- Roadmap phase: Phase 5 complete (Customer accounts + Product catalog + Shopping cart + Checkout + Customer addresses)
+- Current modules: Admin (CoolAdmin) + Localization + Kalles storefront (home-classic chrome + catalog + session cart + COD checkout + address book)
+- Status: Guest and customer checkout live; logged-in customers can save, default, and reuse addresses
+- Next pending: Phase 6 – Order management
 
 ## Completed Work
 
@@ -200,6 +200,17 @@ Verification:
 - EN/AR `storefront.checkout.*` strings.
 - Feature tests: `StorefrontCheckoutTest`.
 
+### Phase 5 - Customer Addresses
+
+- Saved addresses belong to logged-in customers only. Guests still type a delivery address at checkout.
+- `addresses` table stores reusable recipient and delivery fields, with one default address per customer.
+- Account address book: list, create, edit, delete, and set default under `/account/addresses`.
+- `AddressPolicy` restricts each customer to their own rows.
+- Logged-in checkout prefills the default address, can pick another saved address, and can save a newly typed address.
+- Orders still snapshot the submitted delivery fields. Editing or deleting a saved address does not change past orders.
+- EN/AR `storefront.addresses.*` strings.
+- Feature tests: `StorefrontAddressTest`.
+
 ## Known Pending Items
 
-- Phase 5 – Customer addresses.
+- Phase 6 – Order management.

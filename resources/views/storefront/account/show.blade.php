@@ -12,26 +12,23 @@
         </div>
     </section>
 
-    <section class="pb-5">
+    <section class="storefront-account">
         <div class="container">
             <div class="row justify-content-center">
                 <div class="col-lg-6 col-md-8">
                     <div class="border rounded-3 p-4 p-md-5 bg-white">
                         <h3 class="mb-2">{{ __('storefront.account.title') }}</h3>
-                        <p class="text-muted mb-4">{{ __('storefront.account.subtitle') }}</p>
+                        <p class="text-muted mb-3">{{ __('storefront.account.subtitle') }}</p>
+                        <p class="mb-4">
+                            <a href="{{ route('account.addresses.index') }}" class="text-teal">{{ __('storefront.addresses.manage') }}</a>
+                        </p>
 
-                        @if (session('success'))
-                            <div class="alert alert-success" role="alert">
-                                {{ session('success') }}
-                            </div>
-                        @endif
-
-                        <form method="post" action="{{ route('account.update') }}">
+                        <form method="post" action="{{ route('account.update') }}" class="form-comman">
                             @csrf
                             @method('PUT')
 
                             <div class="mb-3">
-                                <label class="form-label" for="name">{{ __('storefront.auth.name') }}</label>
+                                <label class="fw-medium mb-2" for="name">{{ __('storefront.auth.name') }}</label>
                                 <input
                                     id="name"
                                     type="text"
@@ -39,7 +36,7 @@
                                     value="{{ old('name', $user->name) }}"
                                     autocomplete="name"
                                     required
-                                    class="form-control @error('name') is-invalid @enderror"
+                                    class="form-control rounded-pill @error('name') is-invalid @enderror"
                                 >
                                 @error('name')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -47,7 +44,7 @@
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label" for="email">{{ __('storefront.auth.email') }}</label>
+                                <label class="fw-medium mb-2" for="email">{{ __('storefront.auth.email') }}</label>
                                 <input
                                     id="email"
                                     type="email"
@@ -55,7 +52,7 @@
                                     value="{{ old('email', $user->email) }}"
                                     autocomplete="email"
                                     required
-                                    class="form-control @error('email') is-invalid @enderror"
+                                    class="form-control rounded-pill @error('email') is-invalid @enderror"
                                 >
                                 @error('email')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -63,7 +60,7 @@
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label" for="phone">
+                                <label class="fw-medium mb-2" for="phone">
                                     {{ __('storefront.auth.phone') }}
                                     <span class="text-muted">({{ __('storefront.auth.optional') }})</span>
                                 </label>
@@ -73,7 +70,7 @@
                                     name="phone"
                                     value="{{ old('phone', $user->phone) }}"
                                     autocomplete="tel"
-                                    class="form-control @error('phone') is-invalid @enderror"
+                                    class="form-control rounded-pill @error('phone') is-invalid @enderror"
                                 >
                                 @error('phone')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -81,13 +78,13 @@
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label" for="password">{{ __('storefront.account.password_optional') }}</label>
+                                <label class="fw-medium mb-2" for="password">{{ __('storefront.account.password_optional') }}</label>
                                 <input
                                     id="password"
                                     type="password"
                                     name="password"
                                     autocomplete="new-password"
-                                    class="form-control @error('password') is-invalid @enderror"
+                                    class="form-control rounded-pill @error('password') is-invalid @enderror"
                                 >
                                 <div class="form-text">{{ __('storefront.account.password_hint') }}</div>
                                 @error('password')
@@ -96,13 +93,13 @@
                             </div>
 
                             <div class="mb-4">
-                                <label class="form-label" for="password_confirmation">{{ __('storefront.auth.password_confirmation') }}</label>
+                                <label class="fw-medium mb-2" for="password_confirmation">{{ __('storefront.auth.password_confirmation') }}</label>
                                 <input
                                     id="password_confirmation"
                                     type="password"
                                     name="password_confirmation"
                                     autocomplete="new-password"
-                                    class="form-control"
+                                    class="form-control rounded-pill"
                                 >
                             </div>
 

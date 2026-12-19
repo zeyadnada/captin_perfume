@@ -26,7 +26,6 @@ class OrderFactory extends Factory
             'last_name' => fake()->lastName(),
             'email' => fake()->safeEmail(),
             'phone' => fake()->numerify('01#########'),
-            'company' => null,
             'address_line1' => fake()->streetAddress(),
             'address_line2' => null,
             'city' => fake()->city(),

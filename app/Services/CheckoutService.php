@@ -28,7 +28,10 @@ class CheckoutService
 {
     public const SESSION_LAST_ORDER_KEY = 'checkout.last_order_number';
 
-    public function __construct(private readonly Cart $cart) {}
+    public function __construct(
+        private readonly Cart $cart,
+        private readonly AddressService $addresses,
+    ) {}
 
     /**
      * @param  array{
@@ -36,7 +39,6 @@ class CheckoutService
      *     last_name: string,
      *     email: string,
      *     phone: string,
-     *     company?: string|null,
      *     address_line1: string,
      *     address_line2?: string|null,
      *     city: string,
@@ -46,7 +48,7 @@ class CheckoutService
      *     notes?: string|null
      * }  $customer
      */
-    public function place(array $customer, ?User $user = null): Order
+    public function place(array $customer, ?User $user = null, bool $saveAddress = false): Order
     {
         $raw = $this->cart->raw();
 
@@ -55,7 +57,7 @@ class CheckoutService
         }
 
         // Order, items, and reservation must succeed or fail together.
-        $order = DB::transaction(function () use ($customer, $user, $raw): Order {
+        $order = DB::transaction(function () use ($customer, $user, $raw, $saveAddress): Order {
             $variantIds = array_keys($raw);
             sort($variantIds);
 
@@ -119,10 +121,10 @@ class CheckoutService
             $taxAmount = 0.0;
             $total = round($subtotal + $shippingAmount + $taxAmount, 2);
 
-            // Customer + address snapshot. There is no addresses table yet, and
-            // guests have no user row, so delivery details are copied onto the order.
-            // user_id is null for guests. Logged-in shoppers are linked, but the
-            // snapshot still wins if they later change their profile.
+            // Customer + address snapshot. Guests have no user row, and a saved
+            // address can be edited later, so delivery details are copied onto
+            // the order. user_id is null for guests. Logged-in shoppers are linked,
+            // but the snapshot still wins if they later change their profile or book.
             $order = Order::query()->create([
                 'order_number' => $this->uniqueOrderNumber(),
                 'user_id' => $user?->id,
@@ -133,7 +135,6 @@ class CheckoutService
                 'last_name' => $customer['last_name'],
                 'email' => $customer['email'],
                 'phone' => $customer['phone'],
-                'company' => $customer['company'] ?? null,
                 'address_line1' => $customer['address_line1'],
                 'address_line2' => $customer['address_line2'] ?? null,
                 'city' => $customer['city'],
@@ -174,6 +175,12 @@ class CheckoutService
                 // availableQuantity() is quantity - reserved_quantity, so other
                 // shoppers cannot buy these reserved bottles.
                 $stock->increment('reserved_quantity', $line['quantity']);
+            }
+
+            // Address book is separate from the order snapshot. Saving is optional
+            // and only for logged-in customers who checked "Save this address".
+            if ($user && $saveAddress) {
+                $this->addresses->saveFromCheckout($user, $customer);
             }
 
             return $order->load('items');

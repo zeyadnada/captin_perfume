@@ -421,3 +421,67 @@ a.text-info:hover {
     border-color: var(--perfume-line);
     box-shadow: 0 0 0 0.2rem rgba(var(--perfume-accent-rgb), 0.25);
 }
+
+/* Customer account, auth, and address pages.
+   Kalles sets a global label margin that collides with Bootstrap form-check
+   negative margin and leaves uneven spacing inside these cards. */
+.storefront-account {
+    padding-top: 1.5rem;
+    padding-bottom: 3rem;
+}
+
+.storefront-account .form-comman label {
+    margin-right: 0;
+    margin-left: 0;
+}
+
+.storefront-account .form-control.rounded-pill {
+    padding: 0.65rem 1.15rem;
+}
+
+.storefront-account .form-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: 0;
+    padding-right: 0;
+    min-height: auto;
+}
+
+.storefront-account .form-check .form-check-input {
+    float: none;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.storefront-account .form-check .form-check-label {
+    margin: 0;
+}
+
+.storefront-account .invalid-feedback {
+    padding-inline: 0.35rem;
+}
+
+.storefront-account-actions .btn {
+    min-height: 2rem;
+    padding: 0.3rem 0.85rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-danger {
+    --bs-btn-color: var(--perfume-on-accent);
+    --bs-btn-bg: var(--perfume-sale);
+    --bs-btn-border-color: var(--perfume-sale);
+    --bs-btn-hover-color: var(--perfume-on-accent);
+    --bs-btn-hover-bg: #7d2734;
+    --bs-btn-hover-border-color: #7d2734;
+    --bs-btn-active-color: var(--perfume-on-accent);
+    --bs-btn-active-bg: #6a212c;
+    --bs-btn-active-border-color: #6a212c;
+    --bs-btn-disabled-bg: var(--perfume-sale);
+    --bs-btn-disabled-border-color: var(--perfume-sale);
+}

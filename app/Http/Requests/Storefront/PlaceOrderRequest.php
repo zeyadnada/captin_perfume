@@ -10,7 +10,8 @@ use Illuminate\Validation\Validator;
  * Validates the checkout form before an order is placed.
  *
  * Guests and customers may both submit this form. Contact and address fields
- * are copied onto the order (a snapshot); they are not saved to an address book.
+ * are copied onto the order (a snapshot). Logged-in customers may also ask to
+ * save those fields into their address book.
  */
 class PlaceOrderRequest extends FormRequest
 {
@@ -27,7 +28,6 @@ class PlaceOrderRequest extends FormRequest
         return [
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
-            'company' => ['nullable', 'string', 'max:150'],
             'country' => ['required', 'string', 'max:100'],
             'address_line1' => ['required', 'string', 'max:255'],
             'address_line2' => ['nullable', 'string', 'max:255'],
@@ -38,7 +38,16 @@ class PlaceOrderRequest extends FormRequest
             'email' => ['required', 'email', 'max:255'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'terms' => ['accepted'],
+            // Only logged-in customers can persist an address. Guests ignore this.
+            'save_address' => ['sometimes', 'boolean'],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'save_address' => $this->boolean('save_address'),
+        ]);
     }
 
     public function withValidator(Validator $validator): void

@@ -228,7 +228,6 @@ return [
         'last_name' => 'last name',
         'email' => 'email',
         'phone' => 'phone',
-        'company' => 'company name',
         'address_line1' => 'street address',
         'address_line2' => 'apartment, suite, unit',
         'city' => 'town / city',
@@ -237,6 +236,9 @@ return [
         'country' => 'country / region',
         'notes' => 'order notes',
         'terms' => 'terms and conditions',
+        'label' => 'label',
+        'is_default' => 'default address',
+        'save_address' => 'save address',
     ],
 
 ];

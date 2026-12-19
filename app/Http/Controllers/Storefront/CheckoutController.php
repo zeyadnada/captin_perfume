@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Storefront;
 use App\Exceptions\CheckoutException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Storefront\PlaceOrderRequest;
+use App\Models\Address;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\CheckoutService;
 use App\Support\Cart;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Collection;
 
 /**
  * Storefront checkout: show the form, place the order, then show confirmation.
@@ -35,23 +37,29 @@ class CheckoutController extends Controller
         /** @var User|null $user */
         $user = auth()->user();
 
+        $addresses = $user
+            ? $user->addresses()->orderByDesc('is_default')->latest()->get()
+            : collect();
+
         return view('storefront.checkout.index', [
             'title' => __('storefront.checkout.title'),
             'items' => $items,
             'subtotal' => round($items->sum(fn ($item) => $item->lineTotal()), 2),
             // Prefill is a convenience. The order later stores whatever the form submits.
-            'prefill' => $this->prefillFromUser($user),
+            'prefill' => $this->prefillCheckout($user, $addresses),
+            'addresses' => $addresses,
         ]);
     }
 
     public function store(PlaceOrderRequest $request, CheckoutService $checkout): RedirectResponse
     {
         try {
-            // terms is a checkbox only; it is not a column on the order.
+            // terms and save_address are checkboxes only; they are not order columns.
             // except() already returns an array in Laravel 13.
             $order = $checkout->place(
-                $request->safe()->except('terms'),
+                $request->safe()->except(['terms', 'save_address']),
                 $request->user(),
+                $request->boolean('save_address'),
             );
         } catch (CheckoutException $exception) {
             // Stock or availability changed after the form was shown.
@@ -83,6 +91,29 @@ class CheckoutController extends Controller
             'title' => __('storefront.checkout.success_title'),
             'order' => $order,
         ]);
+    }
+
+    /**
+     * Prefill from the default saved address when the customer has one.
+     * Otherwise split the account name and use the profile email/phone.
+     *
+     * @param  Collection<int, Address>  $addresses
+     * @return array<string, string|null>
+     */
+    private function prefillCheckout(?User $user, Collection $addresses): array
+    {
+        if (! $user) {
+            return [];
+        }
+
+        $prefill = $this->prefillFromUser($user);
+        $default = $addresses->firstWhere('is_default', true) ?? $addresses->first();
+
+        if ($default) {
+            $prefill = array_merge($prefill, $default->toCheckoutPrefill());
+        }
+
+        return $prefill;
     }
 
     /**

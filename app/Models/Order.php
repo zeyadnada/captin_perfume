@@ -22,7 +22,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'last_name',
     'email',
     'phone',
-    'company',
     'address_line1',
     'address_line2',
     'city',

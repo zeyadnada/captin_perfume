@@ -27,6 +27,47 @@
                         </p>
                     @endguest
 
+                    @auth
+                        @if ($addresses->isNotEmpty())
+                            <div class="mb-4" id="saved-address-picker">
+                                <p class="fw-medium mb-2">{{ __('storefront.checkout.saved_addresses') }}</p>
+                                @foreach ($addresses as $address)
+                                    <div class="form-check mb-2">
+                                        <input
+                                            class="form-check-input saved-address-option"
+                                            type="radio"
+                                            name="saved_address_choice"
+                                            id="saved_address_{{ $address->id }}"
+                                            value="{{ $address->id }}"
+                                            data-address='@json($address->toCheckoutPrefill())'
+                                            @checked(! old() && $address->is_default)
+                                        >
+                                        <label class="form-check-label" for="saved_address_{{ $address->id }}">
+                                            {{ $address->label ?: $address->recipientName() }}
+                                            — {{ $address->address_line1 }}, {{ $address->city }}
+                                            @if ($address->is_default)
+                                                <span class="badge bg-teal">{{ __('storefront.addresses.default_badge') }}</span>
+                                            @endif
+                                        </label>
+                                    </div>
+                                @endforeach
+                                <div class="form-check mb-2">
+                                    <input
+                                        class="form-check-input saved-address-option"
+                                        type="radio"
+                                        name="saved_address_choice"
+                                        id="saved_address_new"
+                                        value="new"
+                                        @checked(old() || ! $addresses->contains(fn ($address) => $address->is_default))
+                                    >
+                                    <label class="form-check-label" for="saved_address_new">
+                                        {{ __('storefront.checkout.use_new_address') }}
+                                    </label>
+                                </div>
+                            </div>
+                        @endif
+                    @endauth
+
                     @if ($errors->any())
                         <div class="alert alert-danger" role="alert">
                             <ul class="mb-0 ps-3">
@@ -65,27 +106,13 @@
                                 >
                             </div>
                             <div class="col-12 mt-4">
-                                <label class="fw-medium mb-2" for="company">
-                                    {{ __('storefront.checkout.company') }}
-                                    ({{ __('storefront.checkout.optional') }})
-                                </label>
-                                <input
-                                    class="form-control rounded-pill @error('company') is-invalid @enderror"
-                                    id="company"
-                                    name="company"
-                                    type="text"
-                                    value="{{ old('company') }}"
-                                    autocomplete="organization"
-                                >
-                            </div>
-                            <div class="col-12 mt-4">
                                 <label class="fw-medium mb-2" for="country">{{ __('storefront.checkout.country') }} *</label>
                                 <input
                                     class="form-control rounded-pill @error('country') is-invalid @enderror"
                                     id="country"
                                     name="country"
                                     type="text"
-                                    value="{{ old('country') }}"
+                                    value="{{ old('country', $prefill['country'] ?? '') }}"
                                     autocomplete="country-name"
                                     required
                                 >
@@ -97,7 +124,7 @@
                                     id="address_line1"
                                     name="address_line1"
                                     type="text"
-                                    value="{{ old('address_line1') }}"
+                                    value="{{ old('address_line1', $prefill['address_line1'] ?? '') }}"
                                     placeholder="{{ __('storefront.checkout.address_line1_placeholder') }}"
                                     autocomplete="address-line1"
                                     required
@@ -107,7 +134,7 @@
                                     id="address_line2"
                                     name="address_line2"
                                     type="text"
-                                    value="{{ old('address_line2') }}"
+                                    value="{{ old('address_line2', $prefill['address_line2'] ?? '') }}"
                                     placeholder="{{ __('storefront.checkout.address_line2') }} ({{ __('storefront.checkout.optional') }})"
                                     autocomplete="address-line2"
                                 >
@@ -119,7 +146,7 @@
                                     id="city"
                                     name="city"
                                     type="text"
-                                    value="{{ old('city') }}"
+                                    value="{{ old('city', $prefill['city'] ?? '') }}"
                                     autocomplete="address-level2"
                                     required
                                 >
@@ -131,7 +158,7 @@
                                     id="state"
                                     name="state"
                                     type="text"
-                                    value="{{ old('state') }}"
+                                    value="{{ old('state', $prefill['state'] ?? '') }}"
                                     autocomplete="address-level1"
                                     required
                                 >
@@ -143,7 +170,7 @@
                                     id="postal_code"
                                     name="postal_code"
                                     type="text"
-                                    value="{{ old('postal_code') }}"
+                                    value="{{ old('postal_code', $prefill['postal_code'] ?? '') }}"
                                     autocomplete="postal-code"
                                     required
                                 >
@@ -237,6 +264,22 @@
                         <p class="p-3 fs-13 checkout-bg mb-0">{{ __('storefront.checkout.cash_on_delivery_help') }}</p>
 
                         <p class="py-2">{{ __('storefront.checkout.privacy') }}</p>
+                        @auth
+                            <div class="form-check mb-2">
+                                <input
+                                    class="form-check-input"
+                                    type="checkbox"
+                                    value="1"
+                                    id="save_address"
+                                    name="save_address"
+                                    form="checkout-form"
+                                    @checked(old('save_address'))
+                                >
+                                <label class="form-check-label" for="save_address">
+                                    {{ __('storefront.checkout.save_address') }}
+                                </label>
+                            </div>
+                        @endauth
                         <div class="form-check">
                             <input
                                 class="form-check-input @error('terms') is-invalid @enderror"
@@ -261,3 +304,42 @@
         </div>
     </section>
 @endsection
+
+@push('scripts')
+    <script>
+        (function () {
+            const fields = [
+                'first_name',
+                'last_name',
+                'phone',
+                'country',
+                'address_line1',
+                'address_line2',
+                'city',
+                'state',
+                'postal_code',
+            ];
+
+            document.querySelectorAll('.saved-address-option').forEach(function (input) {
+                input.addEventListener('change', function () {
+                    if (! input.checked) {
+                        return;
+                    }
+
+                    // A new address starts empty. Saved radios refill from data-address.
+                    // Do not clear on page load: a failed submit redisplays old() values.
+                    const address = input.value === 'new'
+                        ? {}
+                        : JSON.parse(input.getAttribute('data-address') || '{}');
+
+                    fields.forEach(function (field) {
+                        const element = document.getElementById(field);
+                        if (element) {
+                            element.value = address[field] || '';
+                        }
+                    });
+                });
+            });
+        })();
+    </script>
+@endpush
