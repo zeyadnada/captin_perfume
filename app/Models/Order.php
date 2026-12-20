@@ -43,6 +43,8 @@ class Order extends Model
     protected function casts(): array
     {
         return [
+            // A string column becomes an enum object, so $order->status is
+            // OrderStatus::Pending, not the raw 'pending'.
             'status' => OrderStatus::class,
             'payment_method' => PaymentMethod::class,
             'payment_status' => PaymentStatus::class,
@@ -53,6 +55,7 @@ class Order extends Model
             'placed_at' => 'datetime',
         ];
     }
+
 
     public function getRouteKeyName(): string
     {
@@ -72,5 +75,19 @@ class Order extends Model
     public function customerName(): string
     {
         return trim($this->first_name.' '.$this->last_name);
+    }
+
+    /**
+     * @return list<OrderStatus>
+     */
+    public function allowedTransitions(): array
+    {
+        // status is already cast to OrderStatus, so the model can ask the enum.
+        return $this->status->allowedTransitions();
+    }
+
+    public function canTransitionTo(OrderStatus $status): bool
+    {
+        return $this->status->canTransitionTo($status);
     }
 }

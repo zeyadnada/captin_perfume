@@ -1,6 +1,7 @@
 @php
     use App\Models\Brand;
     use App\Models\Category;
+    use App\Models\Order;
     use App\Models\Product;
     use App\Models\ProductVariantStock;
     use App\Models\ProductVariantStockMovement;
@@ -98,6 +99,15 @@
                     <li class="{{ request()->routeIs('admin.stock-movements.*') ? 'active' : '' }}">
                         <a href="{{ route('admin.stock-movements.index') }}">
                             <i class="fa-solid fa-arrow-right-arrow-left"></i>{{ __('admin.nav.stock_movements') }}
+                        </a>
+                    </li>
+                @endcan
+
+                {{-- @can calls OrderPolicy::viewAny. Staff need orders.view. --}}
+                @can('viewAny', Order::class)
+                    <li class="{{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.orders.index') }}" @if (request()->routeIs('admin.orders.*')) aria-current="page" @endif>
+                            <i class="fa-solid fa-receipt"></i>{{ __('admin.nav.orders') }}
                         </a>
                     </li>
                 @endcan

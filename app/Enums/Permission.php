@@ -30,6 +30,9 @@ enum Permission: string
     case StockMovementsView = 'stock-movements.view';
     case StockMovementsCreate = 'stock-movements.create';
 
+    case OrdersView = 'orders.view';
+    case OrdersUpdate = 'orders.update';
+
     case UsersView = 'users.view';
     case UsersCreate = 'users.create';
     case UsersUpdate = 'users.update';

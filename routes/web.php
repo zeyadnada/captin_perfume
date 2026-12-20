@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImageController;
 use App\Http\Controllers\Admin\ProductVariantController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\Storefront\Auth\RegisterController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\HomeController;
+use App\Http\Controllers\Storefront\OrderController as StorefrontOrderController;
 use App\Http\Controllers\Storefront\ShopController;
 use Illuminate\Support\Facades\Route;
 
@@ -62,6 +64,9 @@ Route::middleware('auth')->group(function () {
     Route::prefix('account')->name('account.')->group(function () {
         Route::resource('addresses', AddressController::class)->except(['show']);
         Route::patch('/addresses/{address}/default', [AddressController::class, 'makeDefault'])->name('addresses.default');
+        Route::get('/orders', [StorefrontOrderController::class, 'index'])->name('orders.index');
+        // {order:order_number} binds the Order by order_number, not by id.
+        Route::get('/orders/{order:order_number}', [StorefrontOrderController::class, 'show'])->name('orders.show');
     });
 });
 
@@ -79,6 +84,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware(['auth', 'staff'])->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
+        Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/{order:order_number}', [AdminOrderController::class, 'show'])->name('orders.show');
+        Route::patch('/orders/{order:order_number}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
         Route::resource('users', UserController::class)->except(['show']);
         Route::resource('roles', RoleController::class)->except(['show']);
         Route::resource('brands', BrandController::class)->except(['show']);

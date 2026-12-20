@@ -1,4 +1,4 @@
-# Phase-by-Phase Learning Guide (Phases 1–5)
+# Phase-by-Phase Learning Guide (Phases 1–6)
 
 Study guide based on [`PROJECT_STATUS.md`](PROJECT_STATUS.md) and what exists in the app today.
 
@@ -528,7 +528,7 @@ flowchart TD
 Cart mutations are session writes. Placing an order writes orders, items, and stock together. A focused service keeps the controller thin without adding a repository layer.
 
 **Why not deduct stock at checkout?**  
-The customer has not paid yet, and Phase 6 still owns fulfillment. Reservation is the hold; the ledger records a physical out-movement when the order is fulfilled.
+The customer has not paid yet, and fulfillment happens when admin marks the order shipped. Reservation is the hold; the ledger records a physical out-movement at ship.
 
 ---
 
@@ -623,6 +623,42 @@ One official storefront template avoids mixed class names and duplicate asset ma
 
 ---
 
+## Phase 6 — Order Management
+
+**Tasks:** Admin order list/detail/status; customer order history; COD lifecycle; cancel releases reservation; ship deducts stock and writes a movement; deliver marks payment paid.
+
+### How an order moves after checkout
+
+```mermaid
+flowchart TD
+  Pending["pending: reserved"] --> Processing["processing"]
+  Pending --> Cancelled["cancelled: release reservation"]
+  Processing --> Shipped["shipped: deduct qty + movement"]
+  Processing --> Cancelled
+  Shipped --> Delivered["delivered: payment paid"]
+```
+
+1. **Status changes are business logic** — `OrderService` locks the order and stock rows, checks the allowed transition, then writes status, stock, and payment together.
+2. **Ship uses reserved stock** — Manual outgoing movements refuse reserved units. Fulfillment consumes the reservation, so it cannot reuse that admin form.
+3. **Cancel is not a stock movement** — The bottles never left. Only `reserved_quantity` goes down.
+4. **One policy, two audiences** — Staff need `orders.view` / `orders.update`. A customer may view only rows whose `user_id` matches. Guest orders stay admin-only.
+5. **COD stays pending until delivery** — Payment is collected when the order is delivered, so `paid` is set on that last transition.
+
+### Topics
+
+| Concept | Why here |
+|---------|----------|
+| `OrderService` + transaction | Status, stock, and payment must succeed or fail together |
+| `lockForUpdate` | Two admins cannot ship and cancel the same order at once |
+| Allowed transitions | Stops skipping from pending to delivered |
+| Movement `reference_type=order` | Inventory history can point back to the fulfilled order |
+| Customer 404 on foreign orders | A guessed order number should not leak another shopper's details |
+
+**Why not deduct stock at checkout?**  
+Cash on delivery is unpaid, and the order can still be cancelled. Checkout holds units; shipping is the warehouse event.
+
+---
+
 ## Quick “when do I use this?” map
 
 ```mermaid
@@ -671,5 +707,6 @@ flowchart TD
 17. Session `Cart` helper + View Composer + cart Form Requests + `StorefrontCartTest`
 18. Checkout `PlaceOrderRequest` + `CheckoutService` transaction/`lockForUpdate` + order snapshots + `StorefrontCheckoutTest`
 19. Customer addresses `AddressPolicy` + default-flag transaction + checkout picker + `StorefrontAddressTest`
+20. Order status `OrderService` + fulfillment stock movement + `OrderPolicy` + `AdminOrderTest` / `StorefrontOrderTest`
 
-**Not used yet (later phases):** Inventory deduction on fulfillment, Events/Listeners, Jobs/Queues, API Sanctum, email verification, password reset emails. Volume unit is still `Rule::in` (not an Enum).
+**Not used yet (later phases):** Events/Listeners, Jobs/Queues, API Sanctum, email verification, password reset emails. Volume unit is still `Rule::in` (not an Enum). Payment gateways and shipping rates remain later in Phase 6.

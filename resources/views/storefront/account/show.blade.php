@@ -19,6 +19,9 @@
                     <div class="border rounded-3 p-4 p-md-5 bg-white">
                         <h3 class="mb-2">{{ __('storefront.account.title') }}</h3>
                         <p class="text-muted mb-3">{{ __('storefront.account.subtitle') }}</p>
+                        <p class="mb-2">
+                            <a href="{{ route('account.orders.index') }}" class="text-teal">{{ __('storefront.orders.manage') }}</a>
+                        </p>
                         <p class="mb-4">
                             <a href="{{ route('account.addresses.index') }}" class="text-teal">{{ __('storefront.addresses.manage') }}</a>
                         </p>

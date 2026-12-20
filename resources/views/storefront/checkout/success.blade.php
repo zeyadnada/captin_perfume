@@ -26,8 +26,12 @@
                             <p class="mb-0 lh-lg">{{ $order->order_number }}</p>
                         </div>
                         <div class="d-flex justify-content-between fw-medium border-bottom mb-0 p-2">
+                            <h6 class="mb-0 lh-lg">{{ __('storefront.orders.status') }}</h6>
+                            <p class="mb-0 lh-lg">{{ __('storefront.orders.statuses.'.$order->status->value) }}</p>
+                        </div>
+                        <div class="d-flex justify-content-between fw-medium border-bottom mb-0 p-2">
                             <h6 class="mb-0 lh-lg">{{ __('storefront.checkout.success_payment') }}</h6>
-                            <p class="mb-0 lh-lg">{{ __('storefront.checkout.success_payment_pending') }}</p>
+                            <p class="mb-0 lh-lg">{{ __('storefront.checkout.cash_on_delivery') }} ({{ __('storefront.orders.payment_statuses.'.$order->payment_status->value) }})</p>
                         </div>
                         @foreach ($order->items as $item)
                             <div class="d-flex justify-content-between fw-medium border-bottom mb-0 p-2">

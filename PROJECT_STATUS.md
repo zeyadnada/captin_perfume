@@ -2,10 +2,10 @@
 
 ## Current Position
 
-- Roadmap phase: Phase 5 complete (Customer accounts + Product catalog + Shopping cart + Checkout + Customer addresses)
-- Current modules: Admin (CoolAdmin) + Localization + Kalles storefront (home-classic chrome + catalog + session cart + COD checkout + address book)
-- Status: Guest and customer checkout live; logged-in customers can save, default, and reuse addresses
-- Next pending: Phase 6 – Order management
+- Roadmap phase: Phase 6 in progress (Order management done; payment methods/integration and shipping still pending)
+- Current modules: Admin (CoolAdmin) + Localization + Kalles storefront (home-classic chrome + catalog + session cart + COD checkout + address book + order history)
+- Status: Admin can manage order status; logged-in customers can view their orders; cancel/ship/deliver update stock and COD payment
+- Next pending: Phase 6 – Payment methods and integration
 
 ## Completed Work
 
@@ -211,6 +211,20 @@ Verification:
 - EN/AR `storefront.addresses.*` strings.
 - Feature tests: `StorefrontAddressTest`.
 
+### Phase 6 - Order Management
+
+- Expanded order status to `pending`, `processing`, `shipped`, `delivered`, and `cancelled`. Payment status now includes `paid`.
+- Admin order list, filters, and detail page with allowed status actions. Guest orders are visible to staff.
+- `OrderService` applies status changes in a transaction with row locks.
+- Cancel before ship releases `reserved_quantity` and does not write a stock movement.
+- Shipping deducts physical quantity and reservation, then records an outgoing movement referenced to the order.
+- Delivery marks cash on delivery as paid.
+- Logged-in customers can list and view their own orders under `/account/orders`. Customers cannot cancel.
+- `orders.view` and `orders.update` permissions; `OrderPolicy` covers staff permissions and customer ownership.
+- EN/AR admin and storefront order strings.
+- Feature tests: `AdminOrderTest` and `StorefrontOrderTest`.
+
 ## Known Pending Items
 
-- Phase 6 – Order management.
+- Phase 6 – Payment methods and integration.
+- Phase 6 – Shipping and delivery management.
