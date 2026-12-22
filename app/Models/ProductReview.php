@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use Database\Factories\ProductReviewFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -18,6 +20,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class ProductReview extends Model
 {
+    /** @use HasFactory<ProductReviewFactory> */
+    use HasFactory;
+
     protected function casts(): array
     {
         return [
@@ -29,6 +34,11 @@ class ProductReview extends Model
     public function scopeApproved(Builder $query): void
     {
         $query->where('is_approved', true);
+    }
+
+    public function scopePending(Builder $query): void
+    {
+        $query->where('is_approved', false);
     }
 
     public function product(): BelongsTo

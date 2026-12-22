@@ -22,8 +22,11 @@
                         <p class="mb-2">
                             <a href="{{ route('account.orders.index') }}" class="text-teal">{{ __('storefront.orders.manage') }}</a>
                         </p>
-                        <p class="mb-4">
+                        <p class="mb-2">
                             <a href="{{ route('account.addresses.index') }}" class="text-teal">{{ __('storefront.addresses.manage') }}</a>
+                        </p>
+                        <p class="mb-4">
+                            <a href="{{ route('account.reviews.index') }}" class="text-teal">{{ __('storefront.reviews.manage') }}</a>
                         </p>
 
                         <form method="post" action="{{ route('account.update') }}" class="form-comman">

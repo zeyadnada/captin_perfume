@@ -38,6 +38,10 @@ enum Permission: string
     case CouponsUpdate = 'coupons.update';
     case CouponsDelete = 'coupons.delete';
 
+    case ReviewsView = 'reviews.view';
+    case ReviewsUpdate = 'reviews.update';
+    case ReviewsDelete = 'reviews.delete';
+
     case UsersView = 'users.view';
     case UsersCreate = 'users.create';
     case UsersUpdate = 'users.update';

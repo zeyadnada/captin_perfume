@@ -53,15 +53,26 @@
         @if ($product->brand)
             <p class="mb-1 fs-13 text-muted">{{ $product->brand->name }}</p>
         @endif
-        @if ($minPrice !== null)
-            <p class="mb-0 fs-14 text-muted">
-                @if ($hasSale)
-                    <del>${{ number_format((float) $compareAt, 2) }}</del>
-                    <span class="text-danger">${{ number_format((float) $minPrice, 2) }}</span>
-                @else
-                    <span>{{ __('storefront.product.price_from', ['price' => number_format((float) $minPrice, 2)]) }}</span>
-                @endif
-            </p>
-        @endif
+        <div class="d-flex align-items-center gap-3">
+            @if ($minPrice !== null)
+                <p class="mb-0 fs-14 text-muted flex-grow-1">
+                    @if ($hasSale)
+                        <del>${{ number_format((float) $compareAt, 2) }}</del>
+                        <span class="text-danger">${{ number_format((float) $minPrice, 2) }}</span>
+                    @else
+                        <span>{{ __('storefront.product.price_from', ['price' => number_format((float) $minPrice, 2)]) }}</span>
+                    @endif
+                </p>
+            @endif
+            @if ($product->approvedReviewsCount() > 0)
+                <a href="{{ route('shop.show', $product->slug) }}" class="d-inline-flex text-body text-decoration-none flex-shrink-0">
+                    @include('storefront.partials.rating-stars', [
+                        'rating' => $product->approvedReviewsAverage(),
+                        'starClass' => '',
+                        'countLabel' => '('.trans_choice('storefront.product.reviews_count', $product->approvedReviewsCount(), ['count' => $product->approvedReviewsCount()]).')',
+                    ])
+                </a>
+            @endif
+        </div>
     </div>
 </div>

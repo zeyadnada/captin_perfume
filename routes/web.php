@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImageController;
+use App\Http\Controllers\Admin\ProductReviewController;
 use App\Http\Controllers\Admin\ProductVariantController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\StockMovementController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\HomeController;
 use App\Http\Controllers\Storefront\OrderController as StorefrontOrderController;
+use App\Http\Controllers\Storefront\ReviewController;
 use App\Http\Controllers\Storefront\ShopController;
 use Illuminate\Support\Facades\Route;
 
@@ -70,8 +72,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/orders', [StorefrontOrderController::class, 'index'])->name('orders.index');
         // {order:order_number} binds the Order by order_number, not by id.
         Route::get('/orders/{order:order_number}', [StorefrontOrderController::class, 'show'])->name('orders.show');
+        Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
+        Route::put('/reviews/{review}', [ReviewController::class, 'update'])->name('reviews.update');
+        Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
     });
 });
+
+Route::post('/shop/{product:slug}/reviews', [ReviewController::class, 'store'])
+    ->middleware('auth')
+    ->name('shop.reviews.store');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
@@ -94,6 +103,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('roles', RoleController::class)->except(['show']);
         Route::resource('brands', BrandController::class)->except(['show']);
         Route::resource('coupons', CouponController::class)->except(['show']);
+        Route::get('/reviews', [ProductReviewController::class, 'index'])->name('reviews.index');
+        Route::get('/reviews/{review}', [ProductReviewController::class, 'show'])->name('reviews.show');
+        Route::patch('/reviews/{review}/approve', [ProductReviewController::class, 'approve'])->name('reviews.approve');
+        Route::patch('/reviews/{review}/hide', [ProductReviewController::class, 'hide'])->name('reviews.hide');
+        Route::delete('/reviews/{review}', [ProductReviewController::class, 'destroy'])->name('reviews.destroy');
         Route::resource('categories', CategoryController::class)->except(['show']);
         Route::resource('products', ProductController::class);
         Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');

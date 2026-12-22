@@ -3,6 +3,7 @@
     use App\Models\Category;
     use App\Models\Coupon;
     use App\Models\Order;
+    use App\Models\ProductReview;
     use App\Models\Product;
     use App\Models\ProductVariantStock;
     use App\Models\ProductVariantStockMovement;
@@ -117,6 +118,14 @@
                     <li class="{{ request()->routeIs('admin.coupons.*') ? 'active' : '' }}">
                         <a href="{{ route('admin.coupons.index') }}" @if (request()->routeIs('admin.coupons.*')) aria-current="page" @endif>
                             <i class="fa-solid fa-ticket"></i>{{ __('admin.nav.coupons') }}
+                        </a>
+                    </li>
+                @endcan
+
+                @can('viewAny', ProductReview::class)
+                    <li class="{{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.reviews.index') }}" @if (request()->routeIs('admin.reviews.*')) aria-current="page" @endif>
+                            <i class="fa-solid fa-star"></i>{{ __('admin.nav.reviews') }}
                         </a>
                     </li>
                 @endcan

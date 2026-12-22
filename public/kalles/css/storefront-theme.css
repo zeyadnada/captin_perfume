@@ -485,3 +485,27 @@ a.text-info:hover {
     --bs-btn-disabled-bg: var(--perfume-sale);
     --bs-btn-disabled-border-color: var(--perfume-sale);
 }
+
+.review-star-picker__option {
+    position: relative;
+    display: inline-flex;
+    margin: 0;
+    cursor: pointer;
+}
+
+.review-star-picker__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+    appearance: none;
+}
+
+.review-star-picker .kalles-rating-result__start,
+.review-star-picker .kalles-rating-result__start.de-active {
+    width: 22px;
+    height: 22px;
+    background-size: 22px;
+}

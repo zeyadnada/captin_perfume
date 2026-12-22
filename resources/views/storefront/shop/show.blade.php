@@ -11,7 +11,11 @@
         && (float) $selectedVariant->compare_at_price > (float) $selectedVariant->price;
     $volumeOptions = $variants->map(fn ($variant) => $variant->display_name)->implode(', ');
     $reviews = $reviews ?? collect();
-    $averageRating = $reviews->isNotEmpty() ? round((float) $reviews->avg('rating'), 1) : 0;
+    $visibleReviews = $visibleReviews ?? $reviews;
+    $averageRating = $visibleReviews->isNotEmpty() ? round((float) $visibleReviews->avg('rating'), 1) : 0;
+    $customerReview = $customerReview ?? null;
+    $canSubmitReview = $canSubmitReview ?? false;
+    $hasDeliveredPurchase = $hasDeliveredPurchase ?? false;
 @endphp
 
 @section('content')
@@ -126,18 +130,27 @@
                 >
                     <h4 class="mb-3">{{ $product->name }}</h4>
 
-                    @if ($selectedVariant)
-                        <p class="mb-4" id="product-price-wrap">
-                            <del id="product-compare-price" class="text-muted me-2 {{ $hasSale ? '' : 'd-none' }}">
-                                @if ($hasSale)
-                                    ${{ number_format((float) $selectedVariant->compare_at_price, 2) }}
-                                @endif
-                            </del>
-                            <span id="product-price" class="fs-18 {{ $hasSale ? 'text-danger' : 'text-muted' }}">
-                                ${{ number_format((float) $selectedVariant->price, 2) }}
-                            </span>
-                        </p>
-                    @endif
+                    <div class="d-flex flex-wrap justify-content-between align-items-center">
+                        @if ($selectedVariant)
+                            <p class="mb-4" id="product-price-wrap">
+                                <del id="product-compare-price" class="text-muted me-2 {{ $hasSale ? '' : 'd-none' }}">
+                                    @if ($hasSale)
+                                        ${{ number_format((float) $selectedVariant->compare_at_price, 2) }}
+                                    @endif
+                                </del>
+                                <span id="product-price" class="fs-18 {{ $hasSale ? 'text-danger' : 'text-muted' }}">
+                                    ${{ number_format((float) $selectedVariant->price, 2) }}
+                                </span>
+                            </p>
+                        @endif
+
+                        <a href="#product-reviews" class="d-inline-flex align-items-center text-body text-decoration-none mb-4">
+                            @include('storefront.partials.rating-stars', [
+                                'rating' => $averageRating,
+                                'countLabel' => '('.trans_choice('storefront.product.reviews_count', $visibleReviews->count(), ['count' => $visibleReviews->count()]).')',
+                            ])
+                        </a>
+                    </div>
 
                     @if ($product->short_description)
                         <p class="text-muted mb-3 text-break product-copy">{{ $product->short_description }}</p>
@@ -252,7 +265,7 @@
     @php
         $hasAdditionalInfo = $variants->isNotEmpty() || $product->sku || $product->brand || $product->category;
         $showDescriptionTab = filled($product->description);
-        $showReviewsTab = $reviews->isNotEmpty();
+        $showReviewsTab = true;
         $activeTab = $showDescriptionTab ? 'description' : ($hasAdditionalInfo ? 'additional' : 'reviews');
     @endphp
 
@@ -277,7 +290,7 @@
                     @if ($showReviewsTab)
                         <li class="nav-item" role="presentation">
                             <button class="nav-link rounded-pill pill-border fw-medium {{ $activeTab === 'reviews' ? 'active' : '' }}" id="product-reviews-tab" data-bs-toggle="pill" data-bs-target="#product-reviews" type="button" role="tab" aria-controls="product-reviews" aria-selected="{{ $activeTab === 'reviews' ? 'true' : 'false' }}">
-                                {{ __('storefront.product.reviews') }} ({{ $reviews->count() }})
+                                {{ __('storefront.product.reviews') }} ({{ $visibleReviews->count() }})
                             </button>
                         </li>
                     @endif
@@ -329,47 +342,83 @@
                                 <div class="col-md-3 text-center">
                                     <p class="mb-0">{{ __('storefront.product.average_rating') }}</p>
                                     <h2 class="fw-bold my-1">{{ number_format($averageRating, 1) }}</h2>
-                                    <div class="kalles-rating-result">
-                                        <span class="kalles-rating-result__pipe">
-                                            @for ($star = 1; $star <= 5; $star++)
-                                                <span class="kalles-rating-result__start kalles-rating-result__start--big {{ $star <= round($averageRating) ? '' : 'text-muted' }} {{ $star === (int) round($averageRating) && $averageRating < 5 ? 'active' : '' }}"></span>
-                                            @endfor
-                                        </span>
-                                    </div>
-                                    <p class="text-muted mb-0">{{ trans_choice('storefront.product.reviews_count', $reviews->count(), ['count' => $reviews->count()]) }}</p>
+                                    @include('storefront.partials.rating-stars', ['rating' => $averageRating])
+                                    <p class="text-muted mb-0">{{ trans_choice('storefront.product.reviews_count', $visibleReviews->count(), ['count' => $visibleReviews->count()]) }}</p>
+                                </div>
+                                <div class="col-md-9">
+                                    @guest
+                                        <p class="mb-0">
+                                            {{ __('storefront.reviews.login_to_review') }}
+                                            <a href="{{ route('login') }}" class="text-teal">{{ __('storefront.auth.login_link') }}</a>
+                                        </p>
+                                    @else
+                                        @if (auth()->user()?->isStaff())
+                                            <p class="text-muted mb-0">{{ __('storefront.reviews.staff_cannot_review') }}</p>
+                                        @elseif ($customerReview)
+                                            <div class="border rounded-3 p-3 mb-3">
+                                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                                    <h6 class="mb-1">{{ __('storefront.reviews.your_review') }}</h6>
+                                                    <form method="post" action="{{ route('account.reviews.destroy', $customerReview) }}" onsubmit="return confirm(@json(__('storefront.reviews.delete_confirm')))">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill">{{ __('storefront.reviews.delete') }}</button>
+                                                    </form>
+                                                </div>
+                                                @include('storefront.partials.review-form', [
+                                                    'formId' => 'pdp-review-edit',
+                                                    'action' => route('account.reviews.update', $customerReview),
+                                                    'method' => 'PUT',
+                                                    'review' => $customerReview,
+                                                    'submitLabel' => __('storefront.reviews.update'),
+                                                ])
+                                            </div>
+                                        @elseif ($canSubmitReview)
+                                            <h6 class="mb-3">{{ __('storefront.reviews.write') }}</h6>
+                                            @include('storefront.partials.review-form', [
+                                                'formId' => 'pdp-review-create',
+                                                'action' => route('shop.reviews.store', $product->slug),
+                                                'submitLabel' => __('storefront.reviews.submit'),
+                                            ])
+                                        @elseif (! $hasDeliveredPurchase)
+                                            <p class="text-muted mb-0">{{ __('storefront.reviews.purchase_required') }}</p>
+                                        @endif
+                                    @endguest
                                 </div>
                             </div>
 
-                            <div class="row g-3 review-container">
-                                @foreach ($reviews as $review)
-                                    <div class="col-sm-6 col-md-4">
-                                        <div class="card h-100">
-                                            <div class="card-body">
-                                                <div class="rounded-pill d-inline-block align-items-center p-1 bg-light">
-                                                    <div class="d-flex align-items-center">
-                                                        <p class="mb-0 rounded-pill bg-warning text-white d-inline-block text-center d-flex justify-content-center align-items-center" style="width: 25px; height: 25px;">
-                                                            {{ mb_strtoupper(mb_substr($review->author_name, 0, 1)) }}
-                                                        </p>
-                                                        <span class="fw-bold mx-2">{{ $review->author_name }}</span>
+                            @if ($visibleReviews->isEmpty())
+                                <p class="text-muted mb-0">{{ __('storefront.reviews.none_yet') }}</p>
+                            @else
+                                <div class="row g-3 review-container">
+                                    @foreach ($visibleReviews as $review)
+                                        <div class="col-sm-6 col-md-4">
+                                            <div class="card h-100">
+                                                <div class="card-body">
+                                                    <div class="rounded-pill d-inline-block align-items-center p-1 bg-light">
+                                                        <div class="d-flex align-items-center">
+                                                            <p class="mb-0 rounded-pill bg-warning text-white d-inline-block text-center d-flex justify-content-center align-items-center" style="width: 25px; height: 25px;">
+                                                                {{ mb_strtoupper(mb_substr($review->author_name, 0, 1)) }}
+                                                            </p>
+                                                            <span class="fw-bold mx-2">{{ $review->author_name }}</span>
+                                                        </div>
                                                     </div>
+                                                    <div class="mt-2">
+                                                        <span class="badge bg-light text-dark">{{ __('storefront.reviews.verified_purchase') }}</span>
+                                                    </div>
+                                                    <div class="my-2">
+                                                        @include('storefront.partials.rating-stars', ['rating' => $review->rating])
+                                                    </div>
+                                                    @if (filled($review->title))
+                                                        <h6>{{ $review->title }}</h6>
+                                                    @endif
+                                                    <p class="text-muted mb-2">{{ $review->body }}</p>
+                                                    <p class="text-muted mb-0 opacity-75 fs-14">{{ $review->created_at?->diffForHumans() }}</p>
                                                 </div>
-                                                <div class="kalles-rating-result my-2">
-                                                    <span class="kalles-rating-result__pipe">
-                                                        @for ($star = 1; $star <= 5; $star++)
-                                                            <span class="kalles-rating-result__start kalles-rating-result__start--big {{ $star <= $review->rating ? '' : 'text-muted' }}"></span>
-                                                        @endfor
-                                                    </span>
-                                                </div>
-                                                @if (filled($review->title))
-                                                    <h6>{{ $review->title }}</h6>
-                                                @endif
-                                                <p class="text-muted mb-2">{{ $review->body }}</p>
-                                                <p class="text-muted mb-0 opacity-75 fs-14">{{ $review->created_at?->diffForHumans() }}</p>
                                             </div>
                                         </div>
-                                    </div>
-                                @endforeach
-                            </div>
+                                    @endforeach
+                                </div>
+                            @endif
                         </div>
                     @endif
                 </div>

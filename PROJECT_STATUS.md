@@ -2,10 +2,10 @@
 
 ## Current Position
 
-- Roadmap phase: Phase 7 in progress (Task 1 coupons and discounts done). Phase 6 payment methods/integration and shipping are still pending.
-- Current modules: Admin (CoolAdmin) + Localization + Kalles storefront (home-classic chrome + catalog + session cart + COD checkout + address book + order history + checkout coupons)
-- Status: Admin can manage coupons; customers can apply one store-wide discount code at checkout; cancel restores coupon usage
-- Next pending: Phase 6 – Payment methods and integration (still outstanding). Phase 7 remaining: product reviews, notifications, reports and analytics, API development
+- Roadmap phase: Phase 7 in progress (Task 1 coupons and discounts done; Task 2 product reviews done). Phase 6 payment methods/integration and shipping are still pending.
+- Current modules: Admin (CoolAdmin) + Localization + Kalles storefront (home-classic chrome + catalog + session cart + COD checkout + address book + order history + checkout coupons + verified-purchase product reviews)
+- Status: Customers can submit one review per product after a delivered order; reviews stay pending until admin approval; approved ratings appear on the PDP and shop cards
+- Next pending: Phase 6 – Payment methods and integration (still outstanding). Phase 7 remaining: notifications, reports and analytics, API development
 
 ## Completed Work
 
@@ -235,11 +235,21 @@ Verification:
 - Discount rows appear on checkout, confirmation, customer order detail, and admin order detail.
 - Feature tests: `AdminCouponTest` and `StorefrontCouponTest`.
 
+### Phase 7 - Product Reviews
+
+- Logged-in customers can review a product only after a delivered order that includes it. Guest checkout orders do not qualify.
+- One review per customer per product, enforced in `ReviewService` and by a unique `(product_id, user_id)` index.
+- New reviews start pending and stay hidden until an admin approves them. The author can still see, edit, or delete their own pending review.
+- Editing an approved review returns it to pending so unmoderated text is not shown publicly. After delete, the customer may submit again if they still qualify.
+- PDP buy box and shop/related cards show approved average stars and review count. Public reviews include a verified-purchase label.
+- Admin moderation: list/search/filter, approve, hide, and delete, with `reviews.view|update|delete` permissions and CoolAdmin views.
+- EN/AR storefront and admin strings.
+- Feature tests: `StorefrontReviewTest` and `AdminReviewTest`. Catalog coverage updated for the always-visible Reviews tab.
+
 ## Known Pending Items
 
 - Phase 6 – Payment methods and integration.
 - Phase 6 – Shipping and delivery management.
-- Phase 7 – Product reviews.
 - Phase 7 – Notifications.
 - Phase 7 – Reports and analytics.
 - Phase 7 – API development.

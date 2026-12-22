@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\ReviewService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -32,6 +33,7 @@ class ShopController extends Controller
 
         $products = Product::query()
             ->forCatalog()
+            ->withApprovedReviewStats()
             ->with([
                 'brand:id,name,slug',
                 'category:id,name,slug',
@@ -105,7 +107,7 @@ class ShopController extends Controller
         ]);
     }
 
-    public function show(Product $product): View
+    public function show(Request $request, Product $product, ReviewService $reviews): View
     {
         $isVisible = Product::query()
             ->forCatalog()
@@ -126,6 +128,7 @@ class ShopController extends Controller
             ->forCatalog()
             ->where('category_id', $product->category_id)
             ->whereKeyNot($product->getKey())
+            ->withApprovedReviewStats()
             ->with([
                 'brand:id,name,slug',
                 'images' => fn ($query) => $query->orderBy('sort_order')->orderBy('id')->limit(1),
@@ -135,11 +138,37 @@ class ShopController extends Controller
             ->limit(4)
             ->get();
 
+        $customer = $request->user();
+        $customerReview = null;
+        $canSubmitReview = false;
+        $hasDeliveredPurchase = false;
+
+        if ($customer !== null && ! $customer->isStaff()) {
+            $customerReview = $reviews->existingReview($customer, $product);
+            $hasDeliveredPurchase = $reviews->hasDeliveredPurchase($customer, $product);
+            $canSubmitReview = $reviews->canSubmit($customer, $product);
+        }
+
+        $visibleReviews = $product->reviews;
+
+        // Authors can see their own pending review. Everyone else sees approved reviews only.
+        if ($customerReview !== null && ! $customerReview->is_approved) {
+            $visibleReviews = $product->reviews
+                ->prepend($customerReview)
+                ->unique('id')
+                ->sortByDesc(fn ($review) => $review->created_at)
+                ->values();
+        }
+
         return view('storefront.shop.show', [
             'title' => $product->name,
             'product' => $product,
             'relatedProducts' => $relatedProducts,
             'reviews' => $product->reviews,
+            'visibleReviews' => $visibleReviews,
+            'customerReview' => $customerReview,
+            'canSubmitReview' => $canSubmitReview,
+            'hasDeliveredPurchase' => $hasDeliveredPurchase,
         ]);
     }
 }

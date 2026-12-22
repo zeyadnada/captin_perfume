@@ -50,6 +50,11 @@ class User extends Authenticatable
         return $this->hasMany(Address::class);
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
     public function defaultAddress(): ?Address
     {
         return $this->addresses()->where('is_default', true)->first();

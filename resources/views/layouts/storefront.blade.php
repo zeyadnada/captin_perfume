@@ -79,6 +79,7 @@
     <script src="{{ asset('kalles/js/main.js') }}"></script>
     <script src="{{ asset('kalles/js/app.js') }}"></script>
     <script src="{{ asset('kalles/js/mini-cart.js') }}"></script>
+    <script src="{{ asset('kalles/js/review-stars.js') }}"></script>
     @stack('scripts')
 </body>
 </html>

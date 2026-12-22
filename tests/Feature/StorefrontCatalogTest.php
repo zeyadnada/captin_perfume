@@ -201,7 +201,7 @@ it('links the shop navigation to the catalog index', function () {
         ->assertSee(__('storefront.home.cta'));
 });
 
-it('shows the reviews tab only when approved reviews exist', function () {
+it('shows the reviews tab and hides pending reviews from the public list', function () {
     $product = createCatalogProduct([
         'name' => 'Reviewed Perfume',
         'slug' => 'reviewed-perfume',
@@ -210,7 +210,8 @@ it('shows the reviews tab only when approved reviews exist', function () {
 
     $this->get(route('shop.show', $product->slug))
         ->assertOk()
-        ->assertDontSee(__('storefront.product.reviews').' (', false);
+        ->assertSee(__('storefront.product.reviews').' (0)', false)
+        ->assertSee(__('storefront.reviews.none_yet'));
 
     ProductReview::query()->create([
         'product_id' => $product->id,
@@ -235,6 +236,7 @@ it('shows the reviews tab only when approved reviews exist', function () {
         ->assertSee(__('storefront.product.reviews').' (1)', false)
         ->assertSee('Beautiful scent')
         ->assertSee('Sara')
+        ->assertSee(__('storefront.reviews.verified_purchase'))
         ->assertDontSee('Hidden Reviewer')
         ->assertDontSee('Should not appear.');
 });
