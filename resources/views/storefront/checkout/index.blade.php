@@ -246,13 +246,64 @@
                             <h6 class="mb-0 lh-lg">{{ __('storefront.checkout.subtotal') }}</h6>
                             <p class="mb-0 lh-lg">${{ number_format($subtotal, 2) }}</p>
                         </div>
+                        @if ($appliedCoupon)
+                            <div class="d-flex justify-content-between fw-medium border-bottom mb-0 p-2">
+                                <h6 class="mb-0 lh-lg">
+                                    {{ __('storefront.checkout.discount') }}
+                                    <span class="d-block fs-13 text-muted fw-normal">{{ $appliedCoupon->code }}</span>
+                                </h6>
+                                <p class="mb-0 lh-lg">-${{ number_format($discount, 2) }}</p>
+                            </div>
+                        @endif
                         <div class="d-flex justify-content-between fw-medium border-bottom mb-0 p-2">
                             <h6 class="mb-0 lh-lg">{{ __('storefront.checkout.shipping') }}</h6>
                             <p class="mb-0 lh-lg">{{ __('storefront.checkout.shipping_free') }}</p>
                         </div>
                         <div class="d-flex justify-content-between fw-medium border-bottom mb-0 p-2">
                             <h6 class="mb-0 lh-lg">{{ __('storefront.checkout.total') }}</h6>
-                            <p class="mb-0 lh-lg">${{ number_format($subtotal, 2) }}</p>
+                            <p class="mb-0 lh-lg">${{ number_format($total, 2) }}</p>
+                        </div>
+
+                        <div class="py-3 border-bottom">
+                            @if ($couponError)
+                                <div class="alert alert-danger py-2" role="alert">{{ $couponError }}</div>
+                            @endif
+                            @error('code')
+                                <div class="alert alert-danger py-2" role="alert">{{ $message }}</div>
+                            @enderror
+
+                            @if ($appliedCoupon)
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <p class="mb-0">
+                                        {{ __('storefront.checkout.coupon') }}:
+                                        <strong>{{ $appliedCoupon->code }}</strong>
+                                    </p>
+                                    <form method="POST" action="{{ route('checkout.coupon.destroy') }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-dark rounded-pill">
+                                            {{ __('storefront.checkout.coupon_remove') }}
+                                        </button>
+                                    </form>
+                                </div>
+                            @else
+                                <form method="POST" action="{{ route('checkout.coupon.store') }}" class="d-flex gap-2">
+                                    @csrf
+                                    <label class="visually-hidden" for="coupon_code">{{ __('storefront.checkout.coupon_code') }}</label>
+                                    <input
+                                        class="form-control rounded-pill @error('code') is-invalid @enderror"
+                                        id="coupon_code"
+                                        name="code"
+                                        type="text"
+                                        value="{{ old('code') }}"
+                                        placeholder="{{ __('storefront.checkout.coupon_placeholder') }}"
+                                        autocomplete="off"
+                                    >
+                                    <button type="submit" class="btn btn-outline-dark rounded-pill px-4">
+                                        {{ __('storefront.checkout.coupon_apply') }}
+                                    </button>
+                                </form>
+                            @endif
                         </div>
 
                         <div class="form-check py-3 mb-0 border-bottom">

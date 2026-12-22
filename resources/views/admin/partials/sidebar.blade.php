@@ -1,6 +1,7 @@
 @php
     use App\Models\Brand;
     use App\Models\Category;
+    use App\Models\Coupon;
     use App\Models\Order;
     use App\Models\Product;
     use App\Models\ProductVariantStock;
@@ -108,6 +109,14 @@
                     <li class="{{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">
                         <a href="{{ route('admin.orders.index') }}" @if (request()->routeIs('admin.orders.*')) aria-current="page" @endif>
                             <i class="fa-solid fa-receipt"></i>{{ __('admin.nav.orders') }}
+                        </a>
+                    </li>
+                @endcan
+
+                @can('viewAny', Coupon::class)
+                    <li class="{{ request()->routeIs('admin.coupons.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.coupons.index') }}" @if (request()->routeIs('admin.coupons.*')) aria-current="page" @endif>
+                            <i class="fa-solid fa-ticket"></i>{{ __('admin.nav.coupons') }}
                         </a>
                     </li>
                 @endcan

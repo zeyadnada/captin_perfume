@@ -2,10 +2,10 @@
 
 ## Current Position
 
-- Roadmap phase: Phase 6 in progress (Order management done; payment methods/integration and shipping still pending)
-- Current modules: Admin (CoolAdmin) + Localization + Kalles storefront (home-classic chrome + catalog + session cart + COD checkout + address book + order history)
-- Status: Admin can manage order status; logged-in customers can view their orders; cancel/ship/deliver update stock and COD payment
-- Next pending: Phase 6 – Payment methods and integration
+- Roadmap phase: Phase 7 in progress (Task 1 coupons and discounts done). Phase 6 payment methods/integration and shipping are still pending.
+- Current modules: Admin (CoolAdmin) + Localization + Kalles storefront (home-classic chrome + catalog + session cart + COD checkout + address book + order history + checkout coupons)
+- Status: Admin can manage coupons; customers can apply one store-wide discount code at checkout; cancel restores coupon usage
+- Next pending: Phase 6 – Payment methods and integration (still outstanding). Phase 7 remaining: product reviews, notifications, reports and analytics, API development
 
 ## Completed Work
 
@@ -224,7 +224,22 @@ Verification:
 - EN/AR admin and storefront order strings.
 - Feature tests: `AdminOrderTest` and `StorefrontOrderTest`.
 
+### Phase 7 - Coupons and Discounts
+
+- Added store-wide coupons with percentage or fixed amounts, optional start/end dates, minimum order, total usage limit, and per-customer usage limit.
+- Admin coupon CRUD with search, type/status filters, CoolAdmin views, EN/AR strings, and `coupons.view|create|update|delete` permissions.
+- Customers enter one code on checkout. Guests and logged-in shoppers can both use coupons.
+- Checkout preview stores the code in session. Place-order revalidates under `lockForUpdate`, snapshots `coupon_code` and `discount_amount` on the order, increments `times_used`, and writes a `coupon_redemptions` row.
+- Per-customer matching uses logged-in `user_id` or checkout email so a guest cannot reuse a one-per-customer code with the same email.
+- Cancelling a pending or processing order restores coupon usage and deletes the redemption. The cancelled order keeps the coupon snapshot.
+- Discount rows appear on checkout, confirmation, customer order detail, and admin order detail.
+- Feature tests: `AdminCouponTest` and `StorefrontCouponTest`.
+
 ## Known Pending Items
 
 - Phase 6 – Payment methods and integration.
 - Phase 6 – Shipping and delivery management.
+- Phase 7 – Product reviews.
+- Phase 7 – Notifications.
+- Phase 7 – Reports and analytics.
+- Phase 7 – API development.

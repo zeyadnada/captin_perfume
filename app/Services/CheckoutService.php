@@ -31,6 +31,7 @@ class CheckoutService
     public function __construct(
         private readonly Cart $cart,
         private readonly AddressService $addresses,
+        private readonly CouponService $coupons,
     ) {}
 
     /**
@@ -119,7 +120,18 @@ class CheckoutService
             // Phase 5: shipping and tax stay 0. Real rates belong in Phase 6.
             $shippingAmount = 0.0;
             $taxAmount = 0.0;
-            $total = round($subtotal + $shippingAmount + $taxAmount, 2);
+
+            // Re-check the session coupon under lock. Preview on the checkout
+            // page is not enough: another shopper may have used the last code
+            // while this form was open. A CouponException rolls the transaction back.
+            $appliedCoupon = $this->coupons->lockForCheckout(
+                $subtotal,
+                $user,
+                (string) $customer['email'],
+            );
+
+            $discountAmount = $appliedCoupon['discount'] ?? 0.0;
+            $total = round($subtotal - $discountAmount + $shippingAmount + $taxAmount, 2);
 
             // Customer + address snapshot. Guests have no user row, and a saved
             // address can be edited later, so delivery details are copied onto
@@ -145,6 +157,9 @@ class CheckoutService
                 'subtotal' => $subtotal,
                 'shipping_amount' => $shippingAmount,
                 'tax_amount' => $taxAmount,
+                'coupon_id' => $appliedCoupon['coupon']->id ?? null,
+                'coupon_code' => $appliedCoupon['coupon']->code ?? null,
+                'discount_amount' => $discountAmount,
                 'total' => $total,
                 'placed_at' => now(),
             ]);
@@ -179,6 +194,16 @@ class CheckoutService
 
             // Address book is separate from the order snapshot. Saving is optional
             // and only for logged-in customers who checked "Save this address".
+            if ($appliedCoupon) {
+                $this->coupons->redeem(
+                    $appliedCoupon['coupon'],
+                    $order,
+                    $discountAmount,
+                    $user,
+                    (string) $customer['email'],
+                );
+            }
+
             if ($user && $saveAddress) {
                 $this->addresses->saveFromCheckout($user, $customer);
             }
@@ -188,6 +213,7 @@ class CheckoutService
 
         // Clear only after the transaction commits, so a failed checkout keeps the cart.
         $this->cart->clear();
+        $this->coupons->forget();
 
         return $order;
     }

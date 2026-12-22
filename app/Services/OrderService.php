@@ -21,6 +21,10 @@ use Illuminate\Support\Facades\DB;
  */
 class OrderService
 {
+    public function __construct(
+        private readonly CouponService $coupons,
+    ) {}
+
     public function transition(Order $order, OrderStatus $to): Order
     {
         // DB::transaction() commits if the closure returns, and rolls back if
@@ -46,6 +50,7 @@ class OrderService
             // not the string 'cancelled'.
             if ($to === OrderStatus::Cancelled) {
                 $this->releaseReservations($locked);
+                $this->coupons->restoreForOrder($locked);
             }
 
             if ($to === OrderStatus::Shipped) {

@@ -36,6 +36,9 @@ class OrderFactory extends Factory
             'subtotal' => $subtotal,
             'shipping_amount' => 0,
             'tax_amount' => 0,
+            'coupon_id' => null,
+            'coupon_code' => null,
+            'discount_amount' => 0,
             'total' => $subtotal,
             'placed_at' => now(),
         ];

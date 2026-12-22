@@ -123,6 +123,13 @@
                     <dl class="row mb-0 mt-3">
                         <dt class="col-sm-8 text-sm-end">{{ __('admin.orders.subtotal') }}</dt>
                         <dd class="col-sm-4 text-sm-end">{{ number_format((float) $order->subtotal, 2) }}</dd>
+                        <dt class="col-sm-8 text-sm-end">{{ __('admin.orders.discount') }}</dt>
+                        <dd class="col-sm-4 text-sm-end">
+                            {{ number_format((float) $order->discount_amount, 2) }}
+                            @if ($order->coupon_code)
+                                <span class="d-block text-muted">{{ $order->coupon_code }}</span>
+                            @endif
+                        </dd>
                         <dt class="col-sm-8 text-sm-end">{{ __('admin.orders.shipping') }}</dt>
                         <dd class="col-sm-4 text-sm-end">{{ number_format((float) $order->shipping_amount, 2) }}</dd>
                         <dt class="col-sm-8 text-sm-end">{{ __('admin.orders.tax') }}</dt>

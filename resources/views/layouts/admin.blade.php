@@ -53,6 +53,11 @@
             </main>
         </div>
     </div>
+
+    {{-- Modals must live outside .section__content: CoolAdmin gives it position:relative + z-index:1,
+         which traps a modal inside a low stacking context so Bootstrap's body-level backdrop covers it. --}}
+    @stack('modals')
+
     <script src="{{ asset('cooladmin/js/vanilla-utils.js') }}"></script>
     <script src="{{ asset('cooladmin/vendor/bootstrap-5.3.8.bundle.min.js') }}"></script>
     <script src="{{ asset('cooladmin/vendor/sweetalert2/sweetalert2.min.js') }}"></script>

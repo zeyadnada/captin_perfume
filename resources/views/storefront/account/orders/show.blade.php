@@ -51,6 +51,17 @@
                             <h6 class="mb-0 lh-lg">{{ __('storefront.checkout.subtotal') }}</h6>
                             <p class="mb-0 lh-lg">${{ number_format((float) $order->subtotal, 2) }}</p>
                         </div>
+                        @if ((float) $order->discount_amount > 0)
+                            <div class="d-flex justify-content-between fw-medium border-bottom mb-0 p-2">
+                                <h6 class="mb-0 lh-lg">
+                                    {{ __('storefront.checkout.discount') }}
+                                    @if ($order->coupon_code)
+                                        <span class="d-block fs-13 text-muted fw-normal">{{ $order->coupon_code }}</span>
+                                    @endif
+                                </h6>
+                                <p class="mb-0 lh-lg">-${{ number_format((float) $order->discount_amount, 2) }}</p>
+                            </div>
+                        @endif
                         <div class="d-flex justify-content-between fw-medium border-bottom mb-0 p-2">
                             <h6 class="mb-0 lh-lg">{{ __('storefront.checkout.shipping') }}</h6>
                             <p class="mb-0 lh-lg">{{ __('storefront.checkout.shipping_free') }}</p>

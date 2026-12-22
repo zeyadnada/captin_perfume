@@ -55,7 +55,7 @@ it('keeps movement history readable after a product and variant are soft deleted
 });
 
 it('records incoming stock and its reference atomically', function () {
-    $product = Product::factory()->create();
+    $product = Product::factory()->create(['is_active' => true]);
     $variant = ProductVariant::factory()->for($product)->create(['is_active' => true]);
 
     $this->post(route('admin.stock-movements.store'), [
@@ -82,7 +82,7 @@ it('records incoming stock and its reference atomically', function () {
 });
 
 it('records outgoing stock without consuming reserved units', function () {
-    $product = Product::factory()->create();
+    $product = Product::factory()->create(['is_active' => true]);
     $variant = ProductVariant::factory()->for($product)->create(['is_active' => true]);
     $stock = ProductVariantStock::factory()->create([
         'product_variant_id' => $variant->id,
@@ -107,7 +107,7 @@ it('records outgoing stock without consuming reserved units', function () {
 });
 
 it('rejects outgoing stock that would consume reserved units', function () {
-    $product = Product::factory()->create();
+    $product = Product::factory()->create(['is_active' => true]);
     $variant = ProductVariant::factory()->for($product)->create(['is_active' => true]);
     $stock = ProductVariantStock::factory()->create([
         'product_variant_id' => $variant->id,
@@ -147,7 +147,7 @@ it('rejects an outgoing movement when no stock exists and rolls back the empty s
 });
 
 it('requires a reason and both reference fields together', function () {
-    $product = Product::factory()->create();
+    $product = Product::factory()->create(['is_active' => true]);
     $variant = ProductVariant::factory()->for($product)->create(['is_active' => true]);
 
     $this->post(route('admin.stock-movements.store'), [
@@ -159,7 +159,7 @@ it('requires a reason and both reference fields together', function () {
 });
 
 it('rejects unsupported movement directions', function () {
-    $product = Product::factory()->create();
+    $product = Product::factory()->create(['is_active' => true]);
     $variant = ProductVariant::factory()->for($product)->create(['is_active' => true]);
 
     $this->post(route('admin.stock-movements.store'), [
