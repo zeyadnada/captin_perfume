@@ -24,6 +24,16 @@ it('shows a view button and details modal on the coupon list', function () {
         ->assertSee(__('admin.coupons.details_title'));
 });
 
+it('shows the total usage limit column with unlimited as the fallback', function () {
+    Coupon::factory()->create(['code' => 'LIMITED', 'usage_limit' => 25]);
+    Coupon::factory()->create(['code' => 'OPEN', 'usage_limit' => null]);
+
+    $this->get(route('admin.coupons.index'))
+        ->assertOk()
+        ->assertSeeInOrder(['LIMITED', '25'])
+        ->assertSee(__('admin.coupons.unlimited'));
+});
+
 it('creates a percentage coupon and stores the code in uppercase', function () {
     $this->post(route('admin.coupons.store'), [
         'code' => 'welcome10',

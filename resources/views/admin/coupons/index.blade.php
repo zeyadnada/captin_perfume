@@ -63,6 +63,7 @@
                             <th>{{ __('admin.coupons.code') }}</th>
                             <th>{{ __('admin.coupons.type') }}</th>
                             <th>{{ __('admin.coupons.value') }}</th>
+                            <th>{{ __('admin.coupons.usage_limit') }}</th>
                             <th>{{ __('admin.coupons.times_used') }}</th>
                             <th>{{ __('admin.common.status') }}</th>
                             <th class="text-end">{{ __('admin.common.actions') }}</th>
@@ -105,12 +106,8 @@
                                         {{ number_format((float) $coupon->value, 2) }}
                                     @endif
                                 </td>
-                                <td>
-                                    {{ $coupon->times_used }}
-                                    @if ($coupon->usage_limit)
-                                        / {{ $coupon->usage_limit }}
-                                    @endif
-                                </td>
+                                <td>{{ $coupon->usage_limit ?? __('admin.coupons.unlimited') }}</td>
+                                <td>{{ $coupon->times_used }}</td>
                                 <td>
                                     <span class="{{ $coupon->is_active ? 'status--process' : 'status--denied' }}">
                                         {{ $coupon->is_active ? __('admin.common.active') : __('admin.common.inactive') }}
@@ -138,7 +135,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center py-4">{{ __('admin.coupons.empty') }}</td>
+                                <td colspan="8" class="text-center py-4">{{ __('admin.coupons.empty') }}</td>
                             </tr>
                         @endforelse
                     </tbody>
