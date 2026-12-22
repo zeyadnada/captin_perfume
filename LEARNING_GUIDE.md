@@ -1,4 +1,4 @@
-# Phase-by-Phase Learning Guide (Phases 1–6)
+# Phase-by-Phase Learning Guide (Phases 1–7)
 
 Study guide based on [`PROJECT_STATUS.md`](PROJECT_STATUS.md) and what exists in the app today.
 
@@ -659,6 +659,86 @@ Cash on delivery is unpaid, and the order can still be cancelled. Checkout holds
 
 ---
 
+## Phase 7 — Coupons and Discounts
+
+**Tasks:** Admin coupon CRUD; percentage or fixed codes; date window, minimum order, total usage limit, and per-customer limit; checkout preview and place-order redeem; cancel restores a use.
+
+### How a coupon is applied
+
+```mermaid
+flowchart TD
+  Admin["Admin creates coupon"] --> Preview["Checkout preview stores code in session"]
+  Preview --> Place["Place order revalidates under lockForUpdate"]
+  Place --> Snapshot["Order stores coupon_code and discount_amount"]
+  Place --> Redeem["times_used++ and coupon_redemptions row"]
+  Redeem --> Cancel["Cancel pending or processing"]
+  Cancel --> Restore["times_used-- and delete redemption"]
+```
+
+1. **Preview is not a redemption** — `POST /checkout/coupon` only remembers the code. The discount is counted when the order is written.
+2. **Place-order checks again** — Cart totals can change after the preview. `CouponService::lockForCheckout()` locks the coupon row so two shoppers cannot both take the last remaining use.
+3. **Snapshot the deal on the order** — `orders.coupon_code` and `orders.discount_amount` stay even if the coupon is later edited or soft-deleted.
+4. **Guest limits use email** — A logged-in shopper is matched by `user_id`. A guest is matched by checkout email, so the same person cannot reuse a one-per-customer code by staying logged out.
+5. **Cancel gives the use back** — `OrderService` calls `restoreForOrder()`. The cancelled order keeps the snapshot for history.
+
+### Topics
+
+| Concept | Why here |
+|---------|----------|
+| `CouponType` enum | Percentage and fixed are the only discount kinds; the enum stops free-text types |
+| `Coupon::discountFor()` | Caps the discount at the subtotal so a $50 code cannot make a $20 cart negative |
+| Session key `checkout.coupon_code` | The shopper can leave checkout and come back without retyping the code |
+| `coupon_redemptions` | One row per order, with `user_id` and email, is how per-customer limits are counted |
+| `CouponPolicy` + `coupons.*` permissions | Coupon admin is staff-only, same pattern as brands |
+
+**Why not trust the preview total?**  
+The browser only displays a number. Eligibility, remaining uses, and the final discount are decided again inside the checkout transaction.
+
+---
+
+## Phase 7 — Product Reviews
+
+**Tasks:** Verified-purchase reviews; one review per customer per product; pending until admin approval; author can edit or delete; PDP and shop cards show approved stars and count.
+
+Reviews live in **`product_reviews`**. The Eloquent model is `ProductReview`.
+
+### Who can see a review
+
+```mermaid
+flowchart TD
+  Submit["Customer submits review"] --> Pending["is_approved = false"]
+  Pending --> Author["Author sees it on the PDP and account page"]
+  Pending --> Hidden["Other shoppers do not see it"]
+  Pending --> Approve["Admin approves"]
+  Approve --> Public["Everyone sees it; stars and count update"]
+  Public --> Edit["Author edits"]
+  Edit --> Pending
+```
+
+1. **Delivered purchase only** — `ReviewService::hasDeliveredPurchase()` looks for a delivered order owned by that customer that includes the product. Guest checkout orders have `user_id = null`, so they do not qualify.
+2. **One review per product** — The service checks first. The unique `(product_id, user_id)` index is the last guard if two submits race.
+3. **Pending is author-only** — New reviews start unapproved. The storefront does not tell the author they are waiting. Other customers never see that row.
+4. **Edit returns to pending** — Changing an approved review sets `is_approved` back to false so unmoderated text is not public.
+5. **Staff cannot review** — `User::isStaff()` blocks admin accounts from the storefront form. Admins moderate with `reviews.view`, `reviews.update`, and `reviews.delete`.
+6. **Averages ignore pending** — Shop cards use `withApprovedReviewStats()` (`withAvg` / `withCount`) so listing pages do not load every review row.
+
+### Topics
+
+| Concept | Why here |
+|---------|----------|
+| `ReviewService` | Product page, account page, and submit endpoints share the same purchase and ownership rules |
+| `ProductReviewPolicy` | Staff use Spatie permissions; a customer may update or delete only their own `user_id` |
+| Unique index | Stops a second review even if the first check is skipped |
+| `visibleReviews` | Approved reviews plus the author's own pending review |
+| Kalles `de-active` stars | Unused stars stay empty; `text-muted` does not change the Kalles star image |
+
+**Why hide pending reviews from other shoppers?**  
+Moderation happens before public text and ratings appear. The author can still read and change their own review while it is pending.
+
+**Not in Phase 7 yet:** notifications, reports and analytics, API development.
+
+---
+
 ## Quick “when do I use this?” map
 
 ```mermaid
@@ -682,6 +762,10 @@ flowchart TD
     forCatalog --> shopIndex[Filters_sort_paginate]
     forCatalog --> shopShow["Slug_binding_plus_abort_unless"]
     checkoutPost[POST_checkout] --> checkoutTx[CheckoutService_transaction_lock_reserve]
+    checkoutTx --> couponLock[CouponService_lockForCheckout]
+    reviewPost[POST_shop_reviews] --> reviewService[ReviewService_delivered_purchase]
+    reviewService --> pendingReview[is_approved_false]
+    pendingReview --> adminApprove[Admin_approve_or_hide]
 ```
 
 ---
@@ -708,5 +792,7 @@ flowchart TD
 18. Checkout `PlaceOrderRequest` + `CheckoutService` transaction/`lockForUpdate` + order snapshots + `StorefrontCheckoutTest`
 19. Customer addresses `AddressPolicy` + default-flag transaction + checkout picker + `StorefrontAddressTest`
 20. Order status `OrderService` + fulfillment stock movement + `OrderPolicy` + `AdminOrderTest` / `StorefrontOrderTest`
+21. Coupon admin CRUD + `CouponType` + `CouponService` preview vs `lockForCheckout` + redemption restore on cancel + `AdminCouponTest` / `StorefrontCouponTest`
+22. Review purchase check + unique `(product_id, user_id)` + pending vs approved visibility + `ProductReviewPolicy` + `StorefrontReviewTest` / `AdminReviewTest`
 
-**Not used yet (later phases):** Events/Listeners, Jobs/Queues, API Sanctum, email verification, password reset emails. Volume unit is still `Rule::in` (not an Enum). Payment gateways and shipping rates remain later in Phase 6.
+**Not used yet (later phases):** Events/Listeners, Jobs/Queues, API Sanctum, email verification, password reset emails. Volume unit is still `Rule::in` (not an Enum). Payment gateways and shipping rates remain later in Phase 6. Phase 7 still needs notifications, reports, and the API.
