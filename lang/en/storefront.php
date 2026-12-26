@@ -10,6 +10,7 @@ return [
         'sign_in' => 'Sign in',
         'register' => 'Register',
         'logout' => 'Log out',
+        'close' => 'Close',
         'coming_soon' => 'Coming soon',
     ],
     'header' => [
@@ -139,12 +140,16 @@ return [
     ],
     'account' => [
         'title' => 'My Account',
-        'subtitle' => 'Update your profile details.',
+        'subtitle' => 'Manage your profile, orders, addresses, and reviews.',
         'save' => 'Save changes',
         'password_optional' => 'New password',
         'password_hint' => 'Leave blank to keep your current password.',
         'updated' => 'Your account has been updated.',
         'breadcrumb' => 'My Account',
+        'nav_label' => 'Account',
+        'profile' => 'Profile',
+        'profile_title' => 'Profile details',
+        'profile_subtitle' => 'Update your name, contact details, and password.',
     ],
     'cart' => [
         'title' => 'Shopping Cart',

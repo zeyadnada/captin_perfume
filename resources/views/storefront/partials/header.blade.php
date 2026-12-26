@@ -61,7 +61,11 @@
                 <a data-bs-toggle="offcanvas" href="#searchOffcanvas" aria-controls="searchOffcanvas">
                     <i class="iccl iccl-search"></i>
                 </a>
-                <a class="d-md-block d-none" data-bs-toggle="offcanvas" href="#accountOffcanvas" aria-controls="accountOffcanvas"><i class="iccl iccl-user"></i></a>
+                @auth
+                    <a class="d-md-block d-none" href="{{ route('account.show') }}" aria-label="{{ __('storefront.nav.account') }}"><i class="iccl iccl-user"></i></a>
+                @else
+                    <a class="d-md-block d-none" data-bs-toggle="offcanvas" href="#accountOffcanvas" aria-controls="accountOffcanvas" aria-label="{{ __('storefront.nav.sign_in') }}"><i class="iccl iccl-user"></i></a>
+                @endauth
                 <a class="d-md-block d-none" href="wishlist.html"><i class="iccl iccl-heart"></i><span class="tcount bg-dark text-white rounded-circle d-flex align-items-center justify-content-center">3</span></a>
                 <a data-bs-toggle="offcanvas" href="#shoppingCartOffcanvas" aria-controls="shoppingCartOffcanvas" aria-label="{{ __('storefront.cart.title') }}"><i class="iccl iccl-cart"></i><span class="tcount bg-dark text-white rounded-circle d-flex align-items-center justify-content-center">{{ $cart->count() }}</span></a>
             </div>

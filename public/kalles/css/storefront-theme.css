@@ -97,6 +97,14 @@ a.text-teal:hover {
     --bs-btn-active-border-color: var(--perfume-accent-active);
     --bs-btn-disabled-bg: var(--perfume-accent);
     --bs-btn-disabled-border-color: var(--perfume-accent);
+    color: var(--perfume-on-accent);
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-info:hover,
+.btn-info:focus {
+    color: var(--perfume-on-accent);
 }
 
 .btn-outline-primary,
@@ -381,6 +389,30 @@ footer,
     opacity: 0.65;
 }
 
+/* Kalles forces `a { color: #222 !important }`, which hides white labels on link buttons. */
+a.btn-teal,
+a.btn-teal:hover,
+a.btn-teal:focus,
+a.btn-teal:active,
+a.btn-info,
+a.btn-info:hover,
+a.btn-info:focus,
+a.btn-info:active,
+a.btn-primary,
+a.btn-primary:hover,
+a.btn-primary:focus,
+a.btn-primary:active,
+a.btn-dark,
+a.btn-dark:hover,
+a.btn-dark:focus,
+a.btn-dark:active,
+a.btn-danger,
+a.btn-danger:hover,
+a.btn-danger:focus,
+a.btn-danger:active {
+    color: var(--perfume-on-accent) !important;
+}
+
 .link-info,
 a.link-info,
 .text-info,
@@ -470,6 +502,145 @@ a.text-info:hover {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+}
+
+.storefront-account-nav__hello {
+    color: var(--perfume-ink);
+}
+
+/* Kalles forces `a { color: #222 !important }`, so account nav colors need !important too. */
+.storefront-account-nav a.storefront-account-nav__link,
+.storefront-account-nav .storefront-account-nav__logout-btn {
+    display: block;
+    width: 100%;
+    padding-block: 0.7rem;
+    padding-inline: 0.85rem;
+    margin-block-end: 0.25rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background-color: transparent;
+    color: var(--perfume-ink) !important;
+    text-align: start;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.storefront-account-nav a.storefront-account-nav__link:hover,
+.storefront-account-nav a.storefront-account-nav__link:focus,
+.storefront-account-nav .storefront-account-nav__logout-btn:hover,
+.storefront-account-nav .storefront-account-nav__logout-btn:focus {
+    background-color: var(--perfume-accent-soft);
+    color: var(--perfume-accent) !important;
+}
+
+.storefront-account-nav a.storefront-account-nav__link.is-active,
+.storefront-account-nav a.storefront-account-nav__link.is-active:hover,
+.storefront-account-nav a.storefront-account-nav__link.is-active:focus {
+    background-color: var(--perfume-accent);
+    color: var(--perfume-on-accent) !important;
+}
+
+.storefront-account-nav a.storefront-account-nav__link.is-active:hover,
+.storefront-account-nav a.storefront-account-nav__link.is-active:focus {
+    background-color: var(--perfume-accent-hover);
+}
+
+.storefront-account-nav__logout {
+    margin-block-start: 0.75rem;
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--perfume-border);
+}
+
+.storefront-account-nav__logout-btn {
+    cursor: pointer;
+}
+
+.storefront-account-card h5 {
+    color: var(--perfume-ink);
+}
+
+/* Bootstrap tables inherit --bs-body-bg, so default cells paint the parchment
+   canvas. Order numbers also used leftover Kalles code pink. */
+.storefront-account-table-wrap {
+    background-color: #fff;
+}
+
+.storefront-account-table {
+    --bs-table-bg: #fff;
+    --bs-table-color: var(--perfume-ink);
+    --bs-table-border-color: var(--perfume-border);
+    --bs-table-hover-bg: var(--perfume-accent-soft);
+    --bs-table-hover-color: var(--perfume-ink);
+    --bs-table-striped-bg: var(--perfume-well);
+}
+
+.storefront-account-table > :not(caption) > * > * {
+    padding-block: 0.9rem;
+    padding-inline: 1rem;
+    color: var(--perfume-ink);
+    background-color: var(--bs-table-bg);
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.storefront-account-table thead th {
+    background-color: var(--perfume-well);
+    color: var(--perfume-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-bottom-color: var(--perfume-border);
+}
+
+.storefront-account-table tbody tr:last-child > * {
+    border-bottom-width: 0;
+}
+
+.storefront-account-table__order {
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+@media (max-width: 767.98px) {
+    .storefront-account-table > :not(caption) > * > * {
+        padding-inline: 0.75rem;
+    }
+}
+
+.storefront-account-offcanvas .form-comman label {
+    margin-right: 0;
+    margin-left: 0;
+}
+
+.storefront-account-offcanvas .form-control.rounded-pill {
+    padding: 0.65rem 1.15rem;
+}
+
+.storefront-account-offcanvas .form-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: 0;
+    padding-right: 0;
+    min-height: auto;
+}
+
+.storefront-account-offcanvas .form-check .form-check-input {
+    float: none;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.header-offcanvas .nav-link.btn-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+@media (max-width: 991.98px) {
+    .storefront-account-nav {
+        margin-block-end: 0.25rem;
+    }
 }
 
 .btn-danger {

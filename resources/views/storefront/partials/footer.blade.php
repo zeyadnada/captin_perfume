@@ -118,7 +118,11 @@
                                     <a href="#!" class="text-muted">Latest News</a>
                                 </li>
                                 <li class="menu-item">
-                                    <a href="#!" class="text-muted">My Account</a>
+                                    @auth
+                                        <a href="{{ route('account.show') }}" class="text-muted">{{ __('storefront.nav.account') }}</a>
+                                    @else
+                                        <a href="#accountOffcanvas" class="text-muted" data-bs-toggle="offcanvas" aria-controls="accountOffcanvas">{{ __('storefront.nav.account') }}</a>
+                                    @endauth
                                 </li>
                                 <li class="menu-item">
                                     <a href="#!" class="text-muted">Size Guide</a>
@@ -203,10 +207,17 @@
             </div>
             <h6 class="fw-medium fs-12 pt-2 ms-2 mb-0">{{ __('storefront.cart.title') }}</h6>
         </a>
-        <a data-bs-toggle="offcanvas" href="#accountOffcanvas">
-            <div class="toolbar_icon text-center icon5"></div>
-            <h6 class="fw-medium fs-12 pt-2 mb-0">Account</h6>
-        </a>
+        @auth
+            <a href="{{ route('account.show') }}">
+                <div class="toolbar_icon text-center icon5"></div>
+                <h6 class="fw-medium fs-12 pt-2 mb-0">{{ __('storefront.nav.account') }}</h6>
+            </a>
+        @else
+            <a data-bs-toggle="offcanvas" href="#accountOffcanvas" aria-controls="accountOffcanvas">
+                <div class="toolbar_icon text-center icon5"></div>
+                <h6 class="fw-medium fs-12 pt-2 mb-0">{{ __('storefront.nav.account') }}</h6>
+            </a>
+        @endauth
         <a data-bs-toggle="offcanvas" href="#searchOffcanvas" aria-controls="searchOffcanvas">
             <div class="toolbar_icon text-center icon6"></div>
             <h6 class="fw-medium fs-12 pt-2 mb-0">Search</h6>

@@ -16,6 +16,15 @@ class LoginRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        // Offcanvas login lives on catalog pages. Failed attempts should land
+        // on the dedicated login page so the customer can see the errors.
+        if ($this->input('login_source') === 'offcanvas') {
+            $this->redirect = route('login');
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */

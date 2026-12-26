@@ -64,6 +64,7 @@ Route::post('/logout', [StorefrontLoginController::class, 'destroy'])
 
 Route::middleware('auth')->group(function () {
     Route::get('/account', [AccountController::class, 'show'])->name('account.show');
+    Route::get('/account/profile', [AccountController::class, 'profile'])->name('account.profile');
     Route::put('/account', [AccountController::class, 'update'])->name('account.update');
 
     Route::prefix('account')->name('account.')->group(function () {

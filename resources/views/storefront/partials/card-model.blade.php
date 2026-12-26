@@ -247,6 +247,12 @@
                 <li class="nav-item">
                     <a class="nav-link" href="{{ route('account.show') }}">{{ __('storefront.nav.account') }}</a>
                 </li>
+                <li class="nav-item">
+                    <form method="post" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="nav-link btn btn-link text-start px-0">{{ __('storefront.nav.logout') }}</button>
+                    </form>
+                </li>
             @else
                 <li class="nav-item">
                     <a class="nav-link" href="{{ route('login') }}">{{ __('storefront.nav.sign_in') }}</a>
@@ -288,32 +294,39 @@
         </div>
     </div>
 </div>
+@guest
 <!--account offcanavas-->
 <div class="offcanvas offcanvas-end" tabindex="-1" id="accountOffcanvas" aria-labelledby="accountOffcanvasLabel">
     <div class="offcanvas-header border-bottom">
-        <h5 class="offcanvas-title fs-16 text-uppercase" id="accountOffcanvasLabel">LOGIN</h5>
-        <button type="button" class="btn-close btn-close-none" data-bs-dismiss="offcanvas" aria-label="Close"><i class="pe-7s-close pegk"></i></button>
+        <h5 class="offcanvas-title fs-16 text-uppercase" id="accountOffcanvasLabel">{{ __('storefront.auth.login_title') }}</h5>
+        <button type="button" class="btn-close btn-close-none" data-bs-dismiss="offcanvas" aria-label="{{ __('storefront.nav.close') }}"><i class="pe-7s-close pegk"></i></button>
     </div>
-    <div class="offcanvas-body">
+    <div class="offcanvas-body storefront-account-offcanvas">
         <div>
-            <form action="#!" class="mb-4">
+            <form method="post" action="{{ route('login.store') }}" class="form-comman mb-4">
+                @csrf
+                <input type="hidden" name="login_source" value="offcanvas">
                 <div class="mb-3">
-                    <label for="emailInputOffcanvas" class="form-label">Email <span class="text-danger">*</span></label>
-                    <input type="email" class="form-control" id="emailInputOffcanvas">
+                    <label for="emailInputOffcanvas" class="form-label">{{ __('storefront.auth.email') }} <span class="text-danger">*</span></label>
+                    <input type="email" name="email" class="form-control rounded-pill" id="emailInputOffcanvas" value="{{ old('email') }}" autocomplete="email" required>
                 </div>
                 <div class="mb-3 pb-1">
-                    <label for="current-password" class="form-label">Password <span class="text-danger">*</span></label>
-                    <input type="password" class="form-control" id="current-password" autocomplete="off">
+                    <label for="current-password" class="form-label">{{ __('storefront.auth.password') }} <span class="text-danger">*</span></label>
+                    <input type="password" name="password" class="form-control rounded-pill" id="current-password" autocomplete="current-password" required>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="rememberOffcanvas" name="remember" value="1">
+                    <label class="form-check-label" for="rememberOffcanvas">{{ __('storefront.auth.remember') }}</label>
                 </div>
                 <div>
-                    <button type="submit" class="btn btn-info w-100 rounded-pill">SIGN IN</button>
+                    <button type="submit" class="btn btn-teal w-100 rounded-pill text-uppercase">{{ __('storefront.auth.submit_login') }}</button>
                 </div>
             </form>
-            <p class="text-muted">New customer? <a href="#!" class="product-title">Create your account</a></p>
-            <p class="text-muted">Lost password? <a href="#!" class="product-title">Recover password</a></p>
+            <p class="text-muted mb-0">{{ __('storefront.auth.no_account') }} <a href="{{ route('register') }}" class="product-title">{{ __('storefront.auth.register_link') }}</a></p>
         </div>
     </div>
 </div>
+@endguest
 
 <!--Shopping Cart offcanavas-->
 <div class="offcanvas offcanvas-end" tabindex="-1" id="shoppingCartOffcanvas" aria-labelledby="shoppingCartnvasLabel">

@@ -6,14 +6,20 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Storefront\UpdateAccountRequest;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class AccountController extends Controller
 {
-    public function show(): View
+    public function show(Request $request): View
     {
-        return view('storefront.account.show', [
-            'title' => __('storefront.account.title'),
-            'user' => auth()->user(),
+        return $this->profile($request);
+    }
+
+    public function profile(Request $request): View
+    {
+        return view('storefront.account.profile', [
+            'title' => __('storefront.account.profile_title'),
+            'user' => $request->user(),
         ]);
     }
 
@@ -28,7 +34,7 @@ class AccountController extends Controller
 
         $user->update($data);
 
-        return to_route('account.show')
+        return to_route('account.profile')
             ->with('success', __('storefront.account.updated'));
     }
 }

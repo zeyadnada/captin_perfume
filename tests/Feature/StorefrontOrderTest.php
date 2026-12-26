@@ -62,5 +62,5 @@ it('links the account page to order history', function () {
         ->get(route('account.show'))
         ->assertOk()
         ->assertSee(route('account.orders.index'), false)
-        ->assertSee(__('storefront.orders.manage'));
+        ->assertSee(__('storefront.orders.breadcrumb'));
 });
