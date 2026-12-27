@@ -735,7 +735,58 @@ flowchart TD
 **Why hide pending reviews from other shoppers?**  
 Moderation happens before public text and ratings appear. The author can still read and change their own review while it is pending.
 
-**Not in Phase 7 yet:** notifications, reports and analytics, API development.
+---
+
+## Phase 7 — Notifications
+
+**Tasks:** Customer email and in-app updates for orders and approved reviews; staff in-app alerts for new orders, reviews waiting for approval, and low stock; admin bell dropdown and customer inbox.
+
+In-app messages live in Laravel's **`notifications`** table. `User` already uses the `Notifiable` trait, which provides `notify()`, `notifications()`, and `unreadNotifications()`.
+
+### How a notification is sent
+
+```mermaid
+flowchart TD
+  Service["Service finishes its write"] --> Event["Event dispatched after commit"]
+  Event --> Queue["Listener job stored in jobs table"]
+  Queue --> Listener["Queue worker runs the listener"]
+  Listener --> Recipients["NotificationRecipients picks users"]
+  Recipients --> Notification["Notification class"]
+  Notification --> Mail["mail channel sends email"]
+  Notification --> Inbox["database channel stores inbox row"]
+```
+
+1. **The service only announces what happened** — `CheckoutService` calls `OrderPlaced::dispatch($order)`. It does not know who gets notified or how.
+2. **Events wait for commit** — Each event implements `ShouldDispatchAfterCommit`. If the surrounding transaction rolls back, the listeners never run.
+3. **Listeners run on the queue** — Each listener in `app/Listeners` implements `ShouldQueue`. Laravel finds them automatically from the event type in `handle()`.
+4. **`via()` chooses the channels** — Staff notifications use `database`. Customer notifications use `mail` and `database`. Guests get `mail` only.
+5. **Guests use on-demand mail** — A guest has no `User` row, so `Notification::route('mail', $order->email)` sends to the email saved on the order.
+6. **Staff are picked by permission** — `NotificationRecipients::staff()` uses Spatie's `User::permission()` so only staff with `orders.view`, `reviews.view`, or `inventory.view` get the matching alert.
+7. **Low stock alerts once** — `StockBecameLow::dispatchIfCrossed()` compares `isLowStock()` before and after the write and fires only when stock becomes low.
+
+### Topics
+
+| Concept | Why here |
+|---------|----------|
+| `Dispatchable` + `SerializesModels` | `OrderPlaced::dispatch()` sends the event; queued models are stored as ids and reloaded by the worker |
+| `shouldQueue()` on `SendOrderStatusChangedNotification` | Moving an order to processing does not queue a customer notification |
+| `#[DeleteWhenMissingModels]` | If a review is deleted before the worker runs, the job is dropped instead of failing |
+| `StoreNotification` base class | Shares the locale, inbox payload, and customer email layout across notification classes |
+| `toMail()` / `toArray()` | `toMail()` builds the email; `toArray()` is the JSON saved in `notifications.data` |
+| `locale` captured on the event | The worker runs later with the default locale, so the event remembers the language |
+| `StoreNotification::text()` | Re-translates inbox messages into the viewer's current language |
+| `NotificationPolicy` + `$user->notifications()` | A user can only open or mark their own inbox rows |
+| `markAsRead()` | Sets `read_at`; unread rows have `read_at = null` |
+| View Composer in `AppServiceProvider` | Gives the admin bell and account nav their unread counts on every page |
+| `Notification::fake()` | Tests check who was notified and on which channels without sending email |
+
+**Why events and listeners instead of calling `notify()` in the service?**  
+Checkout and order logic stay focused on saving data. Notifications can change, or another listener can be added, without editing those services.
+
+**Why queue the listener?**  
+Sending email is slow and can fail. The queue lets the shopper see the confirmation page right away. With `QUEUE_CONNECTION=database`, a worker must be running (`composer dev` or `php artisan queue:work`). Restart the worker after changing listener code.
+
+**Not in Phase 7 yet:** reports and analytics, API development.
 
 ---
 
@@ -766,6 +817,9 @@ flowchart TD
     reviewPost[POST_shop_reviews] --> reviewService[ReviewService_delivered_purchase]
     reviewService --> pendingReview[is_approved_false]
     pendingReview --> adminApprove[Admin_approve_or_hide]
+    checkoutTx --> orderPlaced[OrderPlaced_event_after_commit]
+    orderPlaced --> queuedListener[Queued_listener]
+    queuedListener --> notifyChannels[Notification_mail_and_database]
 ```
 
 ---
@@ -795,4 +849,6 @@ flowchart TD
 21. Coupon admin CRUD + `CouponType` + `CouponService` preview vs `lockForCheckout` + redemption restore on cancel + `AdminCouponTest` / `StorefrontCouponTest`
 22. Review purchase check + unique `(product_id, user_id)` + pending vs approved visibility + `ProductReviewPolicy` + `StorefrontReviewTest` / `AdminReviewTest`
 
-**Not used yet (later phases):** Events/Listeners, Jobs/Queues, API Sanctum, email verification, password reset emails. Volume unit is still `Rule::in` (not an Enum). Payment gateways and shipping rates remain later in Phase 6. Phase 7 still needs notifications, reports, and the API.
+23. Notifications `OrderPlaced` event + queued `SendOrderPlacedNotifications` + `NotificationRecipients` + `StoreNotification` + inbox controllers + `NotificationTest`
+
+**Not used yet (later phases):** dedicated Job classes, API Sanctum, email verification, password reset emails. Volume unit is still `Rule::in` (not an Enum). Payment gateways and shipping rates remain later in Phase 6. Phase 7 still needs reports and the API.

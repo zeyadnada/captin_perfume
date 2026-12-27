@@ -19,6 +19,7 @@
                             >{{ $meta['label'] }}</a>
                         @endforeach
                     </div>
+                    @include('admin.partials.notification-bell')
                     <div class="account-wrap">
                         <div
                             class="account-item clearfix js-item-menu"

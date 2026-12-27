@@ -20,6 +20,12 @@
             'route' => 'account.reviews.index',
             'active' => request()->routeIs('account.reviews.*'),
         ],
+        [
+            'label' => __('storefront.notifications.breadcrumb'),
+            'route' => 'account.notifications.index',
+            'active' => request()->routeIs('account.notifications.*'),
+            'badge' => $accountUnreadNotifications,
+        ],
     ];
 @endphp
 
@@ -34,6 +40,9 @@
                     @if ($item['active']) aria-current="page" @endif
                 >
                     {{ $item['label'] }}
+                    @if (! empty($item['badge']))
+                        <span class="badge rounded-pill text-bg-danger ms-1" aria-label="{{ __('storefront.notifications.unread_count', ['count' => $item['badge']]) }}">{{ $item['badge'] }}</span>
+                    @endif
                 </a>
             </li>
         @endforeach

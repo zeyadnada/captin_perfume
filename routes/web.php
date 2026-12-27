@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImageController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\Storefront\Auth\RegisterController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\HomeController;
+use App\Http\Controllers\Storefront\NotificationController as StorefrontNotificationController;
 use App\Http\Controllers\Storefront\OrderController as StorefrontOrderController;
 use App\Http\Controllers\Storefront\ReviewController;
 use App\Http\Controllers\Storefront\ShopController;
@@ -76,6 +78,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
         Route::put('/reviews/{review}', [ReviewController::class, 'update'])->name('reviews.update');
         Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+        Route::get('/notifications', [StorefrontNotificationController::class, 'index'])->name('notifications.index');
+        Route::patch('/notifications/read-all', [StorefrontNotificationController::class, 'readAll'])->name('notifications.read-all');
+        Route::post('/notifications/{notification}/open', [StorefrontNotificationController::class, 'open'])->name('notifications.open');
+        Route::patch('/notifications/{notification}/read', [StorefrontNotificationController::class, 'read'])->name('notifications.read');
     });
 });
 
@@ -97,6 +103,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware(['auth', 'staff'])->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
+        Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
+        Route::patch('/notifications/read-all', [AdminNotificationController::class, 'readAll'])->name('notifications.read-all');
+        Route::post('/notifications/{notification}/open', [AdminNotificationController::class, 'open'])->name('notifications.open');
+        Route::patch('/notifications/{notification}/read', [AdminNotificationController::class, 'read'])->name('notifications.read');
         Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order:order_number}', [AdminOrderController::class, 'show'])->name('orders.show');
         Route::patch('/orders/{order:order_number}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');

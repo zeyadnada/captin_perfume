@@ -120,3 +120,18 @@ html[dir="rtl"] body.app .table-data2.table tbody td.text-end,
 html[dir="rtl"] body.app .text-end {
   text-align: left !important;
 }
+
+html[dir="rtl"] body.app .noti-wrap .notifi-dropdown {
+  right: auto;
+  left: 0;
+  transform-origin: left top;
+}
+
+html[dir="rtl"] body.app .notifi__item.is-unread {
+  box-shadow: inset -3px 0 0 var(--m-accent);
+}
+
+html[dir="rtl"] body.app .header-wrap .noti__item .quantity {
+  right: auto !important;
+  left: 2px;
+}

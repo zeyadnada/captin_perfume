@@ -381,7 +381,39 @@ return [
         'confirm_delete_title' => 'حذف المراجعة؟',
     ],
 
+    'notifications' => [
+        'title' => 'الإشعارات',
+        'index_subtitle' => 'الطلبات الجديدة والمراجعات بانتظار الموافقة وتنبيهات انخفاض المخزون.',
+        'menu' => 'الإشعارات',
+        'unread_count' => 'غير المقروءة: :count',
+        'all' => 'كل الإشعارات',
+        'empty' => 'لا توجد لديك إشعارات بعد.',
+        'mark_read' => 'تحديد كمقروء',
+        'mark_all_read' => 'تحديد الكل كمقروء',
+        'open' => 'فتح',
+        'unread' => 'غير مقروء',
+        'read' => 'مقروء',
+        'notification' => 'الإشعار',
+        'received_at' => 'وقت الاستلام',
+        'messages' => [
+            'new_order' => [
+                'title' => 'طلب جديد :number',
+                'body' => 'قدّم :customer طلبًا بقيمة :total.',
+            ],
+            'review_submitted' => [
+                'title' => 'مراجعة بانتظار الموافقة',
+                'body' => 'قيّم :author المنتج :product بـ :rating/5.',
+            ],
+            'low_stock' => [
+                'title' => 'مخزون منخفض: :product (:variant)',
+                'body' => 'المتبقي في المخزون المتاح: :available.',
+            ],
+        ],
+    ],
+
     'flash' => [
+        'notification_read' => 'تم تحديد الإشعار كمقروء.',
+        'notifications_read' => 'تم تحديد كل الإشعارات كمقروءة.',
         'brand_created' => 'تم إنشاء العلامة التجارية بنجاح.',
         'brand_updated' => 'تم تحديث العلامة التجارية بنجاح.',
         'brand_deleted' => 'تم حذف العلامة التجارية بنجاح.',

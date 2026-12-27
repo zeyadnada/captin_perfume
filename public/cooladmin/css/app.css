@@ -8457,3 +8457,87 @@ body.app .locale-switcher__link.is-active {
   background: var(--m-accent);
   color: #fff;
 }
+
+/* Notification bell (header) */
+body.app .noti-wrap .notifi-dropdown {
+  left: auto;
+  right: 0;
+  top: calc(100% + 4px);
+  margin-top: 4px;
+  cursor: default;
+  text-align: start;
+}
+
+/* CoolAdmin hides its first (messages) icon on small phones. Keep our only bell. */
+@media (max-width: 991.98px) {
+  body.app .header-wrap > .header-button .noti-wrap > .noti__item:first-child {
+    display: inline-flex !important;
+  }
+}
+
+body.app .header-wrap .noti__item .quantity {
+  width: auto;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  top: 2px !important;
+  right: 2px !important;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-indent: 0;
+  overflow: visible;
+}
+
+body.app button.notifi__item {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--m-divider);
+  background: transparent;
+  font-family: inherit;
+  text-align: start;
+}
+
+body.app button.notifi__item:hover {
+  background: var(--m-surface-2);
+}
+
+body.app .noti__item:not(.show-dropdown) > .notifi-dropdown {
+  visibility: hidden;
+}
+
+body.app .notifi__item.is-unread {
+  box-shadow: inset 3px 0 0 var(--m-accent);
+}
+
+body.app .notifi__item:not(.is-unread) .notifi__heading {
+  font-weight: 500;
+}
+
+body.app .notifi__item .img-cir i {
+  color: inherit;
+}
+
+body.app .notifi__heading {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--m-text);
+  line-height: 1.4;
+}
+
+body.app .notifi__body {
+  display: block;
+  font-size: 12.5px;
+  color: var(--m-text-muted);
+  line-height: 1.4;
+}
+
+body.app .notifi__mark-all {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-size: 12px;
+  color: var(--m-accent);
+}

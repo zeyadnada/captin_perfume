@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Events\StockBecameLow;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Inventory\StoreStockMovementRequest;
 use App\Models\ProductVariant;
@@ -88,8 +89,10 @@ class StockMovementController extends Controller
                 ]);
             }
 
+            $wasLow = $stock->isLowStock();
             $stock->quantity = $newQuantity;
             $stock->save();
+            StockBecameLow::dispatchIfCrossed($stock, $wasLow);
 
             $stock->movements()->create([
                 'type' => $data['type'],

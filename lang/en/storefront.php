@@ -288,7 +288,49 @@ return [
         'deleted' => 'Address deleted.',
         'default_updated' => 'Default address updated.',
     ],
+    'notifications' => [
+        'breadcrumb' => 'Notifications',
+        'title' => 'Notifications',
+        'subtitle' => 'Updates about your orders and reviews.',
+        'empty' => 'You have no notifications yet.',
+        'mark_read' => 'Mark as read',
+        'mark_all_read' => 'Mark all as read',
+        'open' => 'View',
+        'unread' => 'New',
+        'unread_count' => ':count unread',
+        'mail' => [
+            'greeting' => 'Hello :name,',
+            'view_order' => 'View order',
+            'view_reviews' => 'View my reviews',
+            'order_item' => ':quantity x :product (:variant)',
+            'order_total' => 'Order total: $:total (cash on delivery)',
+        ],
+        'messages' => [
+            'order_placed' => [
+                'title' => 'Order :number received',
+                'body' => 'Thank you for your order. We have received order :number and will start preparing it soon.',
+            ],
+            'order_shipped' => [
+                'title' => 'Order :number has shipped',
+                'body' => 'Your order :number is on its way.',
+            ],
+            'order_delivered' => [
+                'title' => 'Order :number delivered',
+                'body' => 'Your order :number has been delivered. We hope you enjoy it.',
+            ],
+            'order_cancelled' => [
+                'title' => 'Order :number cancelled',
+                'body' => 'Your order :number has been cancelled.',
+            ],
+            'review_approved' => [
+                'title' => 'Your review was approved',
+                'body' => 'Your review of :product is now visible to other shoppers.',
+            ],
+        ],
+    ],
     'flash' => [
+        'notification_read' => 'Notification marked as read.',
+        'notifications_read' => 'All notifications marked as read.',
         'registered' => 'Your account has been created. Welcome!',
         'logged_in' => 'Welcome back!',
         'logged_out' => 'You have been logged out.',

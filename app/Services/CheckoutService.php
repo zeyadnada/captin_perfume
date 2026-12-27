@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Events\OrderPlaced;
+use App\Events\StockBecameLow;
 use App\Exceptions\CheckoutException;
 use App\Models\Order;
 use App\Models\ProductVariant;
@@ -189,7 +191,10 @@ class CheckoutService
                 // Hold the units. Physical quantity stays until fulfillment (Phase 6).
                 // availableQuantity() is quantity - reserved_quantity, so other
                 // shoppers cannot buy these reserved bottles.
+                $wasLow = $stock->isLowStock();
                 $stock->increment('reserved_quantity', $line['quantity']);
+                // Held until this transaction commits.
+                StockBecameLow::dispatchIfCrossed($stock, $wasLow);
             }
 
             // Address book is separate from the order snapshot. Saving is optional
@@ -214,6 +219,9 @@ class CheckoutService
         // Clear only after the transaction commits, so a failed checkout keeps the cart.
         $this->cart->clear();
         $this->coupons->forget();
+
+        // Listeners send the customer and staff notifications in the background.
+        OrderPlaced::dispatch($order);
 
         return $order;
     }

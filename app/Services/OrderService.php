@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Events\OrderStatusChanged;
+use App\Events\StockBecameLow;
 use App\Exceptions\OrderException;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -29,7 +31,7 @@ class OrderService
     {
         // DB::transaction() commits if the closure returns, and rolls back if
         // it throws. Status, stock, and payment then stay consistent.
-        return DB::transaction(function () use ($order, $to): Order {
+        $updated = DB::transaction(function () use ($order, $to): Order {
             // Reload inside the transaction. The controller's $order may be
             // stale if another admin changed it a moment ago.
             // whereKey() filters by the primary key. lockForUpdate() holds
@@ -70,6 +72,10 @@ class OrderService
             // again so the caller sees the committed state.
             return $locked->refresh()->load('items');
         });
+
+        OrderStatusChanged::dispatch($updated, $to);
+
+        return $updated;
     }
 
     /**
@@ -104,9 +110,11 @@ class OrderService
                 throw new OrderException(__('admin.orders.stock_unavailable'));
             }
 
+            $wasLow = $stock->isLowStock();
             $stock->quantity -= $quantity;
             $stock->reserved_quantity -= $quantity;
             $stock->save();
+            StockBecameLow::dispatchIfCrossed($stock, $wasLow);
 
             // movements() is the HasMany on the stock row. create() inserts
             // the ledger line and fills product_variant_stock_id from the parent.

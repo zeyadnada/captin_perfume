@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Policies\NotificationPolicy;
 use App\Policies\RolePolicy;
 use App\Support\Cart;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
@@ -32,6 +34,21 @@ class AppServiceProvider extends ServiceProvider
         Paginator::useBootstrapFive();
 
         Gate::policy(Role::class, RolePolicy::class);
+        Gate::policy(DatabaseNotification::class, NotificationPolicy::class);
+
+        // Admin header bell on every dashboard page.
+        View::composer('admin.partials.notification-bell', function ($view): void {
+            $user = auth()->user();
+
+            $view->with([
+                'bellNotifications' => $user->notifications()->limit(5)->get(),
+                'bellUnreadCount' => $user->unreadNotifications()->count(),
+            ]);
+        });
+
+        View::composer('storefront.account.partials.nav', function ($view): void {
+            $view->with('accountUnreadNotifications', auth()->user()->unreadNotifications()->count());
+        });
 
         // Share $cart with the storefront layout so header badge + mini-cart
         // work on every page without each controller passing it manually.

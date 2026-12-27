@@ -381,7 +381,39 @@ return [
         'confirm_delete_title' => 'Delete review?',
     ],
 
+    'notifications' => [
+        'title' => 'Notifications',
+        'index_subtitle' => 'New orders, reviews waiting for approval, and low stock alerts.',
+        'menu' => 'Notifications',
+        'unread_count' => 'Unread: :count',
+        'all' => 'All notifications',
+        'empty' => 'You have no notifications yet.',
+        'mark_read' => 'Mark as read',
+        'mark_all_read' => 'Mark all as read',
+        'open' => 'Open',
+        'unread' => 'Unread',
+        'read' => 'Read',
+        'notification' => 'Notification',
+        'received_at' => 'Received',
+        'messages' => [
+            'new_order' => [
+                'title' => 'New order :number',
+                'body' => ':customer placed an order for :total.',
+            ],
+            'review_submitted' => [
+                'title' => 'Review waiting for approval',
+                'body' => ':author rated :product :rating/5.',
+            ],
+            'low_stock' => [
+                'title' => 'Low stock: :product (:variant)',
+                'body' => 'Only :available left in available stock.',
+            ],
+        ],
+    ],
+
     'flash' => [
+        'notification_read' => 'Notification marked as read.',
+        'notifications_read' => 'All notifications marked as read.',
         'brand_created' => 'Brand created successfully.',
         'brand_updated' => 'Brand updated successfully.',
         'brand_deleted' => 'Brand deleted successfully.',

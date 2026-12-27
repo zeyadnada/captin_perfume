@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Enums\OrderStatus;
+use App\Events\ReviewApproved;
+use App\Events\ReviewSubmitted;
 use App\Exceptions\ReviewException;
 use App\Models\Order;
 use App\Models\Product;
@@ -55,7 +57,7 @@ class ReviewService
         }
 
         try {
-            return ProductReview::query()->create([
+            $review = ProductReview::query()->create([
                 'product_id' => $product->id,
                 'user_id' => $user->id,
                 'author_name' => $user->name,
@@ -73,6 +75,10 @@ class ReviewService
 
             throw $exception;
         }
+
+        ReviewSubmitted::dispatch($review);
+
+        return $review;
     }
 
     /**
@@ -86,6 +92,8 @@ class ReviewService
         $product = $review->product ?? Product::query()->findOrFail($review->product_id);
         $this->assertDeliveredPurchase($user, $product);
 
+        $wasApproved = $review->is_approved;
+
         $review->fill([
             'rating' => $data['rating'],
             'title' => $data['title'] ?? null,
@@ -94,7 +102,14 @@ class ReviewService
             'is_approved' => false,
         ])->save();
 
-        return $review->refresh();
+        $review->refresh();
+
+        // A review that was already pending has already alerted staff.
+        if ($wasApproved) {
+            ReviewSubmitted::dispatch($review);
+        }
+
+        return $review;
     }
 
     public function delete(User $user, ProductReview $review): void
@@ -107,9 +122,16 @@ class ReviewService
 
     public function approve(ProductReview $review): ProductReview
     {
-        $review->update(['is_approved' => true]);
+        $wasApproved = $review->is_approved;
 
-        return $review->refresh();
+        $review->update(['is_approved' => true]);
+        $review->refresh();
+
+        if (! $wasApproved) {
+            ReviewApproved::dispatch($review);
+        }
+
+        return $review;
     }
 
     public function hide(ProductReview $review): ProductReview

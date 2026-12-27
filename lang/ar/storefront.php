@@ -288,7 +288,49 @@ return [
         'deleted' => 'تم حذف العنوان.',
         'default_updated' => 'تم تحديث العنوان الافتراضي.',
     ],
+    'notifications' => [
+        'breadcrumb' => 'الإشعارات',
+        'title' => 'الإشعارات',
+        'subtitle' => 'تحديثات حول طلباتك ومراجعاتك.',
+        'empty' => 'لا توجد لديك إشعارات بعد.',
+        'mark_read' => 'تحديد كمقروء',
+        'mark_all_read' => 'تحديد الكل كمقروء',
+        'open' => 'عرض',
+        'unread' => 'جديد',
+        'unread_count' => ':count غير مقروء',
+        'mail' => [
+            'greeting' => 'مرحباً :name،',
+            'view_order' => 'عرض الطلب',
+            'view_reviews' => 'عرض مراجعاتي',
+            'order_item' => ':quantity × :product (:variant)',
+            'order_total' => 'إجمالي الطلب: $:total (الدفع عند الاستلام)',
+        ],
+        'messages' => [
+            'order_placed' => [
+                'title' => 'تم استلام الطلب :number',
+                'body' => 'شكراً لطلبك. لقد استلمنا الطلب :number وسنبدأ بتجهيزه قريباً.',
+            ],
+            'order_shipped' => [
+                'title' => 'تم شحن الطلب :number',
+                'body' => 'طلبك :number في الطريق إليك.',
+            ],
+            'order_delivered' => [
+                'title' => 'تم توصيل الطلب :number',
+                'body' => 'تم توصيل طلبك :number. نتمنى أن ينال إعجابك.',
+            ],
+            'order_cancelled' => [
+                'title' => 'تم إلغاء الطلب :number',
+                'body' => 'تم إلغاء طلبك :number.',
+            ],
+            'review_approved' => [
+                'title' => 'تمت الموافقة على مراجعتك',
+                'body' => 'أصبحت مراجعتك للمنتج :product ظاهرة للمتسوقين.',
+            ],
+        ],
+    ],
     'flash' => [
+        'notification_read' => 'تم تحديد الإشعار كمقروء.',
+        'notifications_read' => 'تم تحديد كل الإشعارات كمقروءة.',
         'registered' => 'تم إنشاء حسابك. أهلاً بك!',
         'logged_in' => 'مرحباً بعودتك!',
         'logged_out' => 'تم تسجيل خروجك.',

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Events\StockBecameLow;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Inventory\UpdateVariantStockRequest;
 use App\Models\Product;
@@ -56,6 +57,9 @@ class InventoryController extends Controller
                 ]);
             }
 
+            // A brand-new stock row starts empty, so it does not count as a crossing.
+            $wasLow = ! $stock->exists || $stock->isLowStock();
+
             $stock->fill([
                 'reserved_quantity' => $reservedQuantity,
                 'low_stock_threshold' => $request->validated('low_stock_threshold'),
@@ -66,6 +70,7 @@ class InventoryController extends Controller
             }
 
             $stock->save();
+            StockBecameLow::dispatchIfCrossed($stock, $wasLow);
         });
 
         return to_route('admin.inventory.index')->with('success', __('admin.flash.stock_updated'));

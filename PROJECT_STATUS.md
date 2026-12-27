@@ -2,10 +2,10 @@
 
 ## Current Position
 
-- Roadmap phase: Phase 7 in progress (Task 1 coupons and discounts done; Task 2 product reviews done). Phase 6 payment methods/integration and shipping are still pending.
-- Current modules: Admin (CoolAdmin) + Localization + Kalles storefront (home-classic chrome + catalog + session cart + COD checkout + address book + order history + checkout coupons + verified-purchase product reviews)
-- Status: Customers can submit one review per product after a delivered order; reviews stay pending until admin approval; approved ratings appear on the PDP and shop cards
-- Next pending: Phase 6 – Payment methods and integration (still outstanding). Phase 7 remaining: notifications, reports and analytics, API development
+- Roadmap phase: Phase 7 in progress (Task 1 coupons and discounts done; Task 2 product reviews done; Task 3 notifications done). Phase 6 payment methods/integration and shipping are still pending.
+- Current modules: Admin (CoolAdmin) + Localization + Kalles storefront (home-classic chrome + catalog + session cart + COD checkout + address book + order history + checkout coupons + verified-purchase product reviews) + order, review, and low-stock notifications
+- Status: Customers receive email and in-app order and review updates; staff receive in-app alerts for new orders, pending reviews, and low stock
+- Next pending: Phase 6 – Payment methods and integration (still outstanding). Phase 7 remaining: reports and analytics, API development
 
 ## Completed Work
 
@@ -246,10 +246,20 @@ Verification:
 - EN/AR storefront and admin strings.
 - Feature tests: `StorefrontReviewTest` and `AdminReviewTest`. Catalog coverage updated for the always-visible Reviews tab.
 
+### Phase 7 - Notifications
+
+- Laravel `notifications` table with domain events dispatched after the database transaction commits and queued listeners.
+- Orders: customers get email and in-app updates when an order is placed, shipped, delivered, or cancelled. Guests get email at the checkout address. Staff with `orders.view` get an in-app alert for each new order.
+- Reviews: staff with `reviews.view` are alerted when a review is submitted or an approved review is edited. Customers are notified only when their review is approved.
+- Low stock: staff with `inventory.view` are alerted once when a variant crosses its low-stock threshold.
+- Admin CoolAdmin bell dropdown and notifications page; customer account notifications page with unread count. Each user can only read their own notifications.
+- EN/AR strings. Emails use the locale active when the event happened; inbox messages follow the viewer's current language.
+- Local mail uses the `log` driver. With `QUEUE_CONNECTION=database`, run `php artisan queue:work` to deliver notifications.
+- Feature tests: `NotificationTest`.
+
 ## Known Pending Items
 
 - Phase 6 – Payment methods and integration.
 - Phase 6 – Shipping and delivery management.
-- Phase 7 – Notifications.
 - Phase 7 – Reports and analytics.
 - Phase 7 – API development.
