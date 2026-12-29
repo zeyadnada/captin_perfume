@@ -786,7 +786,74 @@ Checkout and order logic stay focused on saving data. Notifications can change, 
 **Why queue the listener?**  
 Sending email is slow and can fail. The queue lets the shopper see the confirmation page right away. With `QUEUE_CONNECTION=database`, a worker must be running (`composer dev` or `php artisan queue:work`). Restart the worker after changing listener code.
 
-**Not in Phase 7 yet:** reports and analytics, API development.
+---
+
+## Phase 7 — Reports and Analytics
+
+**Tasks:** Live sales dashboard with KPI cards and charts; Reports page with date filters, totals, pagination, sticky table headers, and styled Excel export.
+
+No new tables were added. Reports read the existing `orders`, `order_items`, catalog, stock, and `users` tables. The only schema change is an index on `orders.placed_at`.
+
+### How a report is built
+
+```mermaid
+flowchart TD
+  Request["GET /admin/reports"] --> Filter["ReportFilterRequest checks permission and filters"]
+  Filter --> Period["ReportPeriod holds the date range"]
+  Period --> Service["AnalyticsService runs aggregate queries"]
+  Service --> Sections["ReportController::sections describes columns, rows, totals"]
+  Sections --> Page["index paginates rows for the Blade table"]
+  Sections --> Export["export sends every row to XlsxWriter"]
+  Dashboard["DashboardController"] --> Service
+  Service --> Charts["Chart data passed to analytics.js"]
+```
+
+1. **One service owns the numbers** — `AnalyticsService` is used by both `DashboardController` and `ReportController`, so the dashboard and reports always agree.
+2. **Revenue excludes cancelled orders** — The private `sales()` query is the single place that defines which orders count. The status chart uses `ordersIn()` so cancellations stay visible.
+3. **Item sales are before discounts** — Product, category, and brand sales sum `order_items.line_total`. Coupons apply to the whole order, so these can add up to more than revenue.
+4. **The period is a value object** — `ReportPeriod` stores fixed start and end dates and knows how to group them and find the previous period.
+5. **Missing days become zero** — `ReportPeriod::buckets()` lists every day or month first, then `salesOverTime()` fills in the totals the database returned.
+6. **One table definition, two outputs** — `sections()` describes each report's columns and formats. The Blade view and the Excel export both read that definition.
+7. **Access is layered** — `dashboard.view` opens the dashboard, `reports.view` shows analytics, and the recent orders and low-stock lists also need `orders.view` and `inventory.view`.
+
+### Topics
+
+| Concept | Why here |
+|---------|----------|
+| `SUM`, `COUNT`, `GROUP BY` with `selectRaw()` | The database calculates totals instead of loading every order into PHP |
+| Query builder (`DB::table`) vs Eloquent | Joins to `products`, `categories`, and `brands` keep soft-deleted rows in historical sales |
+| `leftJoin` + `COALESCE` | Order items whose product is gone still appear, using the saved product name |
+| Database index on `placed_at` | Speeds up the date-range filter every report uses |
+| Half-open date range (`>= start`, `< next day`) | Includes the whole last day without relying on `23:59:59` |
+| `DATE(placed_at)` | Works on both MySQL and the SQLite test database; months are rolled up in PHP |
+| `CarbonImmutable` | Date calculations return new objects and never change the stored dates |
+| Value object (`ReportPeriod`) | Keeps date-range rules in one reusable class |
+| Previous-period comparison | `summary()` compares with the equally long period before; change is `null` when the previous value is 0 |
+| `prepareForValidation()` | Treats a URL that only has `from`/`to` as a custom range |
+| `exclude` validation rule | Ignores the hidden date inputs when a preset period is chosen |
+| `withValidator()` + `after()` | Checks the 366-day limit after the dates themselves are valid |
+| `getRedirectUrl()` | Sends invalid filters to a clean reports URL instead of looping on the bad one |
+| Constructor injection | `ReportController` receives `AnalyticsService` once for both actions |
+| Manual `LengthAwarePaginator` | Paginates an existing PHP array; `pageName` lets two tables page independently |
+| Totals before pagination | The Total row covers the whole filtered report |
+| `match` on the `ReportType` enum | Maps each report to its columns and data |
+| `XlsxWriter` with `ZipArchive` | An `.xlsx` file is a zip of XML files, so a styled workbook can be built without a package |
+| Inline string cells | Customer-entered text is stored as text and is never run as an Excel formula |
+| `response()->download()` + `deleteFileAfterSend()` | Serves the temporary workbook and removes it afterward |
+| `@stack('vendor-scripts')` + `@json` | Loads Chart.js only on the dashboard and safely passes chart data to JavaScript |
+| `position: sticky` + `overflow: clip` | Keeps the table header visible; `clip` avoids creating a scroll container that would break sticky |
+| `travelTo()` in tests | Freezes the current date so date-based results are predictable |
+
+**Why a service class here?**  
+Two controllers need the same calculations. Putting them in `AnalyticsService` avoids duplicated queries and keeps the controllers focused on handling requests.
+
+**Why Excel instead of CSV?**  
+CSV is plain text and cannot store colors or number formats. Excel can style the header, highlight Revenue and Sales, and keep amounts as real numbers.
+
+**Why compute reports on every request?**  
+The store's data is small enough for direct queries. If reports become slow later, results could be cached or precomputed in summary tables.
+
+**Not in Phase 7 yet:** API development.
 
 ---
 
@@ -820,6 +887,9 @@ flowchart TD
     checkoutTx --> orderPlaced[OrderPlaced_event_after_commit]
     orderPlaced --> queuedListener[Queued_listener]
     queuedListener --> notifyChannels[Notification_mail_and_database]
+    reportsGet[GET_admin_reports] --> reportFilter[ReportFilterRequest_plus_ReportPeriod]
+    reportFilter --> analytics[AnalyticsService_aggregates]
+    analytics --> reportOutput[Paginated_table_or_XlsxWriter_export]
 ```
 
 ---
@@ -850,5 +920,6 @@ flowchart TD
 22. Review purchase check + unique `(product_id, user_id)` + pending vs approved visibility + `ProductReviewPolicy` + `StorefrontReviewTest` / `AdminReviewTest`
 
 23. Notifications `OrderPlaced` event + queued `SendOrderPlacedNotifications` + `NotificationRecipients` + `StoreNotification` + inbox controllers + `NotificationTest`
+24. Reports `ReportPeriod` + `ReportFilterRequest` + `AnalyticsService` aggregates + `ReportController` sections/totals + `XlsxWriter` + `AdminAnalyticsTest`
 
-**Not used yet (later phases):** dedicated Job classes, API Sanctum, email verification, password reset emails. Volume unit is still `Rule::in` (not an Enum). Payment gateways and shipping rates remain later in Phase 6. Phase 7 still needs reports and the API.
+**Not used yet (later phases):** dedicated Job classes, API Sanctum, email verification, password reset emails. Volume unit is still `Rule::in` (not an Enum). Payment gateways and shipping rates remain later in Phase 6. Phase 7 still needs the API.

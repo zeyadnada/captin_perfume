@@ -135,3 +135,17 @@ html[dir="rtl"] body.app .header-wrap .noti__item .quantity {
   right: auto !important;
   left: 2px;
 }
+
+html[dir="rtl"] body.app .m-table th,
+html[dir="rtl"] body.app .m-table td {
+  text-align: right;
+}
+
+html[dir="rtl"] body.app .m-table td.num {
+  text-align: left;
+}
+
+html[dir="rtl"] body.app .stat-card__delta-period {
+  margin-left: 0;
+  margin-right: 4px;
+}

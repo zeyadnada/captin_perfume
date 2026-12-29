@@ -42,6 +42,14 @@
                     </li>
                 @endcan
 
+                @can(\App\Enums\Permission::ReportsView->value)
+                    <li class="{{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.reports.index') }}" @if (request()->routeIs('admin.reports.*')) aria-current="page" @endif>
+                            <i class="fa-solid fa-chart-column"></i>{{ __('admin.nav.reports') }}
+                        </a>
+                    </li>
+                @endcan
+
                 @if ($showAdministration)
                     <li class="has-sub {{ $administrationActive ? 'active' : '' }}">
                         <a class="js-arrow {{ $administrationActive ? 'open' : '' }}" href="#" @if ($administrationActive) aria-expanded="true" @endif>

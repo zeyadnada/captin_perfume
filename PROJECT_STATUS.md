@@ -2,10 +2,10 @@
 
 ## Current Position
 
-- Roadmap phase: Phase 7 in progress (Task 1 coupons and discounts done; Task 2 product reviews done; Task 3 notifications done). Phase 6 payment methods/integration and shipping are still pending.
-- Current modules: Admin (CoolAdmin) + Localization + Kalles storefront (home-classic chrome + catalog + session cart + COD checkout + address book + order history + checkout coupons + verified-purchase product reviews) + order, review, and low-stock notifications
-- Status: Customers receive email and in-app order and review updates; staff receive in-app alerts for new orders, pending reviews, and low stock
-- Next pending: Phase 6 – Payment methods and integration (still outstanding). Phase 7 remaining: reports and analytics, API development
+- Roadmap phase: Phase 7 in progress (Task 1 coupons and discounts done; Task 2 product reviews done; Task 3 notifications done; Task 4 reports and analytics done). Phase 6 payment methods/integration and shipping are still pending.
+- Current modules: Admin (CoolAdmin) + Localization + Kalles storefront (home-classic chrome + catalog + session cart + COD checkout + address book + order history + checkout coupons + verified-purchase product reviews) + order, review, and low-stock notifications + admin dashboard analytics and reports
+- Status: The admin dashboard shows live sales charts, and the Reports page provides filterable tables with Excel export
+- Next pending: Phase 6 – Payment methods and integration (still outstanding). Phase 7 remaining: API development
 
 ## Completed Work
 
@@ -257,9 +257,18 @@ Verification:
 - Local mail uses the `log` driver. With `QUEUE_CONNECTION=database`, run `php artisan queue:work` to deliver notifications.
 - Feature tests: `NotificationTest`.
 
+### Phase 7 - Reports and Analytics
+
+- `AnalyticsService` computes read-only aggregates from existing tables. Revenue and product sales exclude cancelled orders and are dated by `orders.placed_at`, which now has an index.
+- `ReportPeriod` handles preset and custom date ranges, daily or monthly grouping, and previous-period comparisons.
+- The dashboard shows revenue, orders, average order value, and new customers, with charts for sales over time, orders by status, top products, and sales by category, plus recent orders and low-stock lists.
+- The Reports page covers sales, products, categories and brands, customers, coupons, and inventory, with date filters, totals, sticky table headers, and styled Excel export.
+- `reports.view` gates analytics. Existing databases need `php artisan db:seed --class=RolePermissionSeeder`.
+- EN/AR strings and RTL chart support.
+- Feature tests: `AdminAnalyticsTest`.
+
 ## Known Pending Items
 
 - Phase 6 – Payment methods and integration.
 - Phase 6 – Shipping and delivery management.
-- Phase 7 – Reports and analytics.
 - Phase 7 – API development.

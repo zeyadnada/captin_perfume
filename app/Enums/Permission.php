@@ -6,6 +6,8 @@ enum Permission: string
 {
     case DashboardView = 'dashboard.view';
 
+    case ReportsView = 'reports.view';
+
     case BrandsView = 'brands.view';
     case BrandsCreate = 'brands.create';
     case BrandsUpdate = 'brands.update';
