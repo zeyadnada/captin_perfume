@@ -65,6 +65,22 @@
                 @enderror
             </div>
 
+            {{-- Required only when email or password changes, so a stolen session cannot take over the account. --}}
+            <div class="mb-3">
+                <label class="fw-medium mb-2" for="current_password">{{ __('storefront.account.current_password') }}</label>
+                <input
+                    id="current_password"
+                    type="password"
+                    name="current_password"
+                    autocomplete="current-password"
+                    class="form-control rounded-pill @error('current_password') is-invalid @enderror"
+                >
+                <div class="form-text">{{ __('storefront.account.current_password_hint') }}</div>
+                @error('current_password')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+
             <div class="mb-3">
                 <label class="fw-medium mb-2" for="password">{{ __('storefront.account.password_optional') }}</label>
                 <input

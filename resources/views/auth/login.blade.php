@@ -9,6 +9,10 @@
     <h1 class="auth-title">{{ __('admin.auth.welcome') }}</h1>
     <p class="auth-subtitle">{{ __('admin.auth.subtitle') }}</p>
 
+    @if (session('status'))
+        <div class="alert alert-success" role="alert">{{ session('status') }}</div>
+    @endif
+
     <form class="login-form" method="post" action="{{ route('admin.login.store') }}">
         @csrf
 
@@ -55,4 +59,8 @@
 
         <button class="au-btn au-btn--green" type="submit">{{ __('admin.auth.submit') }}</button>
     </form>
+
+    <p class="mt-3 mb-0">
+        <a href="{{ route('admin.password.request') }}">{{ __('admin.auth.forgot_link') }}</a>
+    </p>
 @endsection

@@ -97,6 +97,12 @@ class BrandController extends Controller
     {
         $this->authorize('delete', $brand);
 
+        // Soft delete keeps the brand row, but the public logo file should not
+        // stay reachable after the brand is removed from the catalog.
+        if (filled($brand->logo)) {
+            Storage::disk('public')->delete($brand->logo);
+        }
+
         $brand->delete();
 
         return to_route('admin.brands.index')->with('success', __('admin.flash.brand_deleted'));

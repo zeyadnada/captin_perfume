@@ -18,6 +18,11 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(RolePermissionSeeder::class);
 
+        // The default local password must never be created on a production deploy.
+        if (app()->isProduction()) {
+            return;
+        }
+
         $superAdmin = User::query()->updateOrCreate(
             ['email' => 'super@example.com'],
             [

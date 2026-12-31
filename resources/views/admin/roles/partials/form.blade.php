@@ -25,6 +25,10 @@
     <fieldset class="mb-4">
         <legend class="form-label fs-6 mb-3">{{ __('admin.roles.permissions') }}</legend>
         @error('permissions') <div class="text-danger small mb-2">{{ $message }}</div> @enderror
+        @if (! empty($permissionsLocked))
+            {{-- Disabled checkboxes are not posted. The controller keeps the full super_admin catalog. --}}
+            <div class="form-text mb-3">{{ __('admin.roles.permissions_locked') }}</div>
+        @endif
 
         @php
             $selected = old('permissions', $role->relationLoaded('permissions') ? $role->permissions->pluck('name')->all() : []);
@@ -44,6 +48,7 @@
                                     id="permission-{{ str_replace('.', '-', $permission->value) }}"
                                     value="{{ $permission->value }}"
                                     @checked(in_array($permission->value, $selected, true))
+                                    @disabled(! empty($permissionsLocked))
                                 >
                                 <label class="form-check-label" for="permission-{{ str_replace('.', '-', $permission->value) }}">
                                     <code>{{ $permission->value }}</code>

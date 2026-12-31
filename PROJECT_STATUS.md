@@ -2,10 +2,10 @@
 
 ## Current Position
 
-- Roadmap phase: Phase 7 in progress (Task 1 coupons and discounts done; Task 2 product reviews done; Task 3 notifications done; Task 4 reports and analytics done). Phase 6 payment methods/integration and shipping are still pending.
-- Current modules: Admin (CoolAdmin) + Localization + Kalles storefront (home-classic chrome + catalog + session cart + COD checkout + address book + order history + checkout coupons + verified-purchase product reviews) + order, review, and low-stock notifications + admin dashboard analytics and reports
-- Status: The admin dashboard shows live sales charts, and the Reports page provides filterable tables with Excel export
-- Next pending: Phase 6 – Payment methods and integration (still outstanding). Phase 7 remaining: API development
+- Roadmap phase: Phase 8 in progress (Task 1 security review done). Phase 6 payment methods/integration and shipping, and Phase 7 API development, are still pending.
+- Current modules: Admin (CoolAdmin) + Localization + Kalles storefront (home-classic chrome + catalog + session cart + COD checkout + address book + order history + checkout coupons + verified-purchase product reviews) + order, review, and low-stock notifications + admin dashboard analytics and reports + password reset and security hardening
+- Status: Storefront and admin forgot-password flows work, and the security review fixes for account takeover, role lockout, guest confirmation, and public write throttling are in place
+- Next pending: Phase 8 – Query optimization. Still outstanding: Phase 6 payment methods and shipping, Phase 7 API development
 
 ## Completed Work
 
@@ -21,7 +21,7 @@
 - Session-based admin authentication (login, logout, remember me).
 - CoolAdmin login page using the auth layout.
 - `auth` / `guest` middleware protecting admin routes and the login form.
-- Default admin seeder: `admin@example.com` / `password`.
+- Default admin seeder: `super@example.com` / `password` (local only; skipped when `APP_ENV=production`).
 - Authentication feature tests; existing admin feature tests authenticate via `actingAs`.
 - Spatie Laravel Permission installed (`spatie/laravel-permission`).
 - Permission tables migrated; `HasRoles` on the User model.
@@ -36,7 +36,7 @@
 - Administration section (Users + Roles CRUD) above Master Data in the sidebar.
 - User and Role policies, Form Requests, CoolAdmin views, EN/AR strings.
 - Dual roles: `super_admin` (all permissions) and `admin` (all except Users/Roles).
-- Seeded `admin@example.com` is `super_admin`; system-role safety protects `super_admin`.
+- Seeded `super@example.com` is `super_admin`; system-role safety protects `super_admin` and `admin`.
 - Nullable `phone` on users (admin create/edit/index).
 - Users/Roles feature tests.
 
@@ -267,8 +267,23 @@ Verification:
 - EN/AR strings and RTL chart support.
 - Feature tests: `AdminAnalyticsTest`.
 
+### Phase 8 - Security Review
+
+- Added storefront and admin forgot-password / reset-password flows on the shared `users` table. Reset emails pick the admin or storefront form from `User::isStaff()`. The request form always shows the same message so it cannot be used to discover accounts.
+- Customer profile email or password changes now require the current password. A password change regenerates the session.
+- `super_admin` always keeps the full permission catalog. `admin` and `super_admin` cannot be renamed or deleted.
+- Login and logout clear the guest checkout confirmation session key so a shared browser cannot reopen the previous shopper's order page.
+- Public cart, checkout, coupon, and review writes are throttled. Coupon apply uses the strictest limit.
+- Added baseline security headers, brand logo cleanup on delete, a production seeder guard, and commented production hints in `.env.example`.
+- Updated Laravel, Guzzle, Symfony, and related runtime packages after `composer audit`. Email verification, HTTPS/HSTS, trusted proxies, and production mail remain later work.
+- Feature tests: `PasswordResetTest` and `SecurityReviewTest`. Full suite: 244 tests.
+
 ## Known Pending Items
 
 - Phase 6 – Payment methods and integration.
 - Phase 6 – Shipping and delivery management.
 - Phase 7 – API development.
+- Phase 8 – Query optimization.
+- Phase 8 – Caching and queues.
+- Phase 8 – Deployment.
+- Email verification remains deferred.

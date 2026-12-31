@@ -237,6 +237,17 @@ class CheckoutService
         return $user !== null && $order->user_id === $user->id;
     }
 
+    /**
+     * Drop guest confirmation access from this browser session.
+     *
+     * Login regenerates the session id but keeps stored values. Without this,
+     * the next person on a shared browser could open the previous guest order.
+     */
+    public function forgetConfirmationAccess(): void
+    {
+        session()->forget(self::SESSION_LAST_ORDER_KEY);
+    }
+
     private function uniqueOrderNumber(): string
     {
         do {

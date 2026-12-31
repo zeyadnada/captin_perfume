@@ -15,12 +15,16 @@ use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\StockMovementController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\ForgotPasswordController as AdminForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController as AdminLoginController;
+use App\Http\Controllers\Auth\ResetPasswordController as AdminResetPasswordController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Storefront\AccountController;
 use App\Http\Controllers\Storefront\AddressController;
+use App\Http\Controllers\Storefront\Auth\ForgotPasswordController as StorefrontForgotPasswordController;
 use App\Http\Controllers\Storefront\Auth\LoginController as StorefrontLoginController;
 use App\Http\Controllers\Storefront\Auth\RegisterController;
+use App\Http\Controllers\Storefront\Auth\ResetPasswordController as StorefrontResetPasswordController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\HomeController;
@@ -39,15 +43,18 @@ Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/shop/{product:slug}', [ShopController::class, 'show'])->name('shop.show');
 
 // Session cart (public — guests allowed). JSON responses used by mini-cart AJAX.
+// These writes have no login, so throttle them to limit cart noise.
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
-Route::patch('/cart/{variant}', [CartController::class, 'update'])->name('cart.update');
-Route::delete('/cart/{variant}', [CartController::class, 'destroy'])->name('cart.destroy');
+Route::post('/cart', [CartController::class, 'store'])->middleware('throttle:30,1')->name('cart.store');
+Route::patch('/cart/{variant}', [CartController::class, 'update'])->middleware('throttle:30,1')->name('cart.update');
+Route::delete('/cart/{variant}', [CartController::class, 'destroy'])->middleware('throttle:30,1')->name('cart.destroy');
 
 Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
-Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
-Route::post('/checkout/coupon', [CheckoutController::class, 'applyCoupon'])->name('checkout.coupon.store');
-Route::delete('/checkout/coupon', [CheckoutController::class, 'removeCoupon'])->name('checkout.coupon.destroy');
+// Public checkout writes can reserve stock or guess coupon codes, so they need
+// abuse limits even though the shopper is not logged in.
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
+Route::post('/checkout/coupon', [CheckoutController::class, 'applyCoupon'])->middleware('throttle:5,1')->name('checkout.coupon.store');
+Route::delete('/checkout/coupon', [CheckoutController::class, 'removeCoupon'])->middleware('throttle:10,1')->name('checkout.coupon.destroy');
 Route::get('/checkout/success/{order:order_number}', [CheckoutController::class, 'success'])->name('checkout.success');
 
 Route::middleware('guest')->group(function () {
@@ -59,6 +66,14 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [RegisterController::class, 'store'])
         ->middleware('throttle:5,1')
         ->name('register.store');
+    Route::get('/forgot-password', [StorefrontForgotPasswordController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [StorefrontForgotPasswordController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('password.email');
+    Route::get('/reset-password/{token}', [StorefrontResetPasswordController::class, 'create'])->name('password.reset');
+    Route::post('/reset-password', [StorefrontResetPasswordController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('password.update');
 });
 
 Route::post('/logout', [StorefrontLoginController::class, 'destroy'])
@@ -87,7 +102,7 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::post('/shop/{product:slug}/reviews', [ReviewController::class, 'store'])
-    ->middleware('auth')
+    ->middleware(['auth', 'throttle:6,1'])
     ->name('shop.reviews.store');
 
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -96,6 +111,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/login', [AdminLoginController::class, 'store'])
             ->middleware('throttle:5,1')
             ->name('login.store');
+        Route::get('/forgot-password', [AdminForgotPasswordController::class, 'create'])->name('password.request');
+        Route::post('/forgot-password', [AdminForgotPasswordController::class, 'store'])
+            ->middleware('throttle:5,1')
+            ->name('password.email');
+        Route::get('/reset-password/{token}', [AdminResetPasswordController::class, 'create'])->name('password.reset');
+        Route::post('/reset-password', [AdminResetPasswordController::class, 'store'])
+            ->middleware('throttle:5,1')
+            ->name('password.update');
     });
 
     Route::post('/logout', [AdminLoginController::class, 'destroy'])

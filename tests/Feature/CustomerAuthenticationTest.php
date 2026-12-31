@@ -122,6 +122,7 @@ it('allows a customer to view the account profile and update their profile', fun
             'name' => 'New Name',
             'email' => 'new@example.com',
             'phone' => '01111111111',
+            'current_password' => 'password',
         ])
         ->assertRedirect(route('account.profile'))
         ->assertSessionHas('success');

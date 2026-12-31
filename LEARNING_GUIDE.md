@@ -1,4 +1,4 @@
-# Phase-by-Phase Learning Guide (Phases 1–7)
+# Phase-by-Phase Learning Guide (Phases 1–8)
 
 Study guide based on [`PROJECT_STATUS.md`](PROJECT_STATUS.md) and what exists in the app today.
 
@@ -335,7 +335,7 @@ flowchart TD
 - **Extracting a layout from a static HTML theme** — Copy CSS/JS/img/fonts; turn repeated header/footer into Blade partials; replace relative paths with `asset()`.
 - **Public vs protected route groups** — Home is public; account requires `auth`; admin still `auth` + `staff`.
 - **Registration without a role** — Creates a customer; admin area stays closed by design.
-- **Optional password on profile update** — `nullable` + `confirmed` + `Password::defaults()`; only hash/save when filled.
+- **Optional password on profile update** — `nullable` + `confirmed` + `Password::defaults()`; only hash/save when filled. Email or password changes also require `current_password`.
 - **`redirect()->intended(...)`** — After login, send user to the URL they originally tried (or a default).
 - **Namespaced storefront code** — Controllers under `App\Http\Controllers\Storefront`, views under `resources/views/storefront`, lang under `storefront.*`.
 - **Context-aware guest redirect** — Same `auth` middleware, different login page depending on path.
@@ -922,4 +922,22 @@ flowchart TD
 23. Notifications `OrderPlaced` event + queued `SendOrderPlacedNotifications` + `NotificationRecipients` + `StoreNotification` + inbox controllers + `NotificationTest`
 24. Reports `ReportPeriod` + `ReportFilterRequest` + `AnalyticsService` aggregates + `ReportController` sections/totals + `XlsxWriter` + `AdminAnalyticsTest`
 
-**Not used yet (later phases):** dedicated Job classes, API Sanctum, email verification, password reset emails. Volume unit is still `Rule::in` (not an Enum). Payment gateways and shipping rates remain later in Phase 6. Phase 7 still needs the API.
+## Phase 8 — Security Review
+
+**Password reset:** Laravel stores a hashed token in `password_reset_tokens`, expires it after 60 minutes, and throttles repeat requests. Staff and customers share one broker because they share the `users` table. The forgot-password form always returns the same message so it cannot reveal whether an email exists. `ResetPasswordNotification` sends staff to `/admin/reset-password/{token}` and customers to `/reset-password/{token}`.
+
+**Current password:** a logged-in session is not enough to change email or password. `UpdateAccountRequest` requires `current_password` for those changes. After a password change the session is regenerated so an old session id cannot keep working.
+
+**Role lock:** deleting `super_admin` was already blocked. Stripping its permissions would lock staff out of the admin, so the edit form disables those checkboxes and the controller re-syncs the full catalog. `admin` and `super_admin` names cannot be renamed or deleted.
+
+**Guest confirmation:** checkout stores `checkout.last_order_number` so a guest can reopen the success page. Login regenerates the session id but keeps stored values, so login and logout now forget that key. Otherwise the next person on a shared browser could open the previous guest order.
+
+**Rate limits:** checkout and coupon routes are public write endpoints. They need abuse limits even without login. Coupon apply is the strictest because codes can be guessed.
+
+**Headers:** `X-Frame-Options` blocks clickjacking, `X-Content-Type-Options` stops MIME sniffing, and `Referrer-Policy` limits leaked URLs. A strict CSP is deferred because CoolAdmin and Kalles still use inline scripts.
+
+**Production seeder:** the default `super@example.com` / `password` user is skipped when `APP_ENV=production`.
+
+Feature tests: `PasswordResetTest` and `SecurityReviewTest`.
+
+**Not used yet (later phases):** dedicated Job classes, API Sanctum, email verification. Volume unit is still `Rule::in` (not an Enum). Payment gateways and shipping rates remain later in Phase 6. Phase 7 still needs the API. Phase 8 still needs query optimization, caching/queues, and deployment.

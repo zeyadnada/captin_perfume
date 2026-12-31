@@ -9,6 +9,7 @@
                 'role' => $role,
                 'permissionGroups' => $permissionGroups,
                 'isSystemRole' => $isSystemRole,
+                'permissionsLocked' => $permissionsLocked ?? false,
                 'action' => route('admin.roles.update', $role),
                 'method' => 'PUT',
                 'submitLabel' => __('admin.roles.submit_update'),

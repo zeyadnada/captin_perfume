@@ -18,6 +18,11 @@ class UpdateAccountRequest extends FormRequest
      */
     public function rules(): array
     {
+        // A stolen session should not be enough to change the login email or
+        // password. Name and phone can still be updated without it.
+        $changingCredentials = $this->filled('password')
+            || strcasecmp((string) $this->input('email'), (string) $this->user()?->email) !== 0;
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
@@ -29,6 +34,7 @@ class UpdateAccountRequest extends FormRequest
             ],
             'phone' => ['nullable', 'string', 'max:50'],
             'password' => ['nullable', 'string', 'confirmed', Password::defaults()],
+            'current_password' => [$changingCredentials ? 'required' : 'nullable', 'string', 'current_password'],
         ];
     }
 }

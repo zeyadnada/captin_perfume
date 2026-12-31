@@ -10,6 +10,7 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
@@ -32,6 +33,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
+
+        // Keep the documented minimum length in one place for register, reset,
+        // profile updates, and admin user forms.
+        Password::defaults(fn (): Password => Password::min(8));
 
         Gate::policy(Role::class, RolePolicy::class);
         Gate::policy(DatabaseNotification::class, NotificationPolicy::class);

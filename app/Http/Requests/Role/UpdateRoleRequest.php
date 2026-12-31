@@ -28,7 +28,7 @@ class UpdateRoleRequest extends FormRequest
     {
         $role = $this->route('role');
         $roleId = $role?->getKey();
-        $isSystemRole = $role && $role->name === RoleEnum::SuperAdmin->value;
+        $isSystemRole = $role && RoleEnum::isSystem($role->name);
 
         return [
             'name' => [
@@ -48,8 +48,8 @@ class UpdateRoleRequest extends FormRequest
         $validator->after(function (Validator $validator): void {
             $role = $this->route('role');
 
-            if ($role && $role->name === RoleEnum::SuperAdmin->value && $this->filled('name') && $this->input('name') !== RoleEnum::SuperAdmin->value) {
-                $validator->errors()->add('name', __('admin.validation.cannot_rename_super_admin_role'));
+            if ($role && RoleEnum::isSystem($role->name) && $this->filled('name') && $this->input('name') !== $role->name) {
+                $validator->errors()->add('name', __('admin.validation.cannot_rename_system_role'));
             }
         });
     }

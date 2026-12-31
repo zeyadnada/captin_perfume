@@ -64,7 +64,10 @@ class RoleController extends Controller
         return view('admin.roles.edit', [
             'role' => $role->load('permissions:id,name'),
             'permissionGroups' => PermissionEnum::groupedByModule(),
-            'isSystemRole' => $role->name === RoleEnum::SuperAdmin->value,
+            'isSystemRole' => RoleEnum::isSystem($role->name),
+            // Deleting super_admin is already blocked. Stripping its permissions
+            // would lock every super admin out of the dashboard.
+            'permissionsLocked' => $role->name === RoleEnum::SuperAdmin->value,
         ]);
     }
 
@@ -72,12 +75,19 @@ class RoleController extends Controller
     {
         $data = $request->validated();
 
-        if ($role->name !== RoleEnum::SuperAdmin->value) {
+        if (! RoleEnum::isSystem($role->name)) {
             $role->name = $data['name'];
             $role->save();
         }
 
-        $role->syncPermissions($data['permissions'] ?? []);
+        if ($role->name === RoleEnum::SuperAdmin->value) {
+            // Ignore posted checkboxes. Disabled inputs are omitted, and a forged
+            // empty list must not remove the full catalog from this role.
+            $role->syncPermissions(PermissionEnum::values());
+        } else {
+            $role->syncPermissions($data['permissions'] ?? []);
+        }
+
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         return to_route('admin.roles.index')->with('success', __('admin.flash.role_updated'));
@@ -87,9 +97,9 @@ class RoleController extends Controller
     {
         $this->authorize('delete', $role);
 
-        if ($role->name === RoleEnum::SuperAdmin->value) {
+        if (RoleEnum::isSystem($role->name)) {
             throw ValidationException::withMessages([
-                'role' => __('admin.validation.cannot_delete_super_admin_role'),
+                'role' => __('admin.validation.cannot_delete_system_role'),
             ]);
         }
 

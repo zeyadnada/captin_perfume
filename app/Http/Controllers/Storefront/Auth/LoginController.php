@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Storefront\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Storefront\Auth\LoginRequest;
+use App\Services\CheckoutService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ class LoginController extends Controller
         ]);
     }
 
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request, CheckoutService $checkout): RedirectResponse
     {
         try {
             $request->authenticate();
@@ -32,6 +33,9 @@ class LoginController extends Controller
         }
 
         $request->session()->regenerate();
+        // Guest confirmation is tied to this browser. Clear it on login so the
+        // next person cannot open the previous shopper's order page.
+        $checkout->forgetConfirmationAccess();
 
         $user = $request->user();
 
@@ -43,10 +47,11 @@ class LoginController extends Controller
             ->with('success', __('storefront.flash.logged_in'));
     }
 
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, CheckoutService $checkout): RedirectResponse
     {
         Auth::guard('web')->logout();
 
+        $checkout->forgetConfirmationAccess();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

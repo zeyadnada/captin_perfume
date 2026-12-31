@@ -60,7 +60,7 @@
                                 <td>{{ $roles->firstItem() + $loop->index }}</td>
                                 <td>
                                     <code>{{ $role->name }}</code>
-                                    @if ($role->name === \App\Enums\Role::SuperAdmin->value)
+                                    @if (\App\Enums\Role::isSystem($role->name))
                                         <span class="badge bg-primary ms-1">{{ __('admin.roles.system') }}</span>
                                     @endif
                                 </td>
@@ -74,7 +74,7 @@
                                             </a>
                                         @endcan
                                         @can('delete', $role)
-                                            @if ($role->name !== \App\Enums\Role::SuperAdmin->value)
+                                            @if (! \App\Enums\Role::isSystem($role->name))
                                                 <button class="btn btn-danger btn-sm delete-role-trigger d-inline-flex align-items-center justify-content-center p-0" style="width: 34px; height: 34px;" type="button" data-confirm-text="{{ __('admin.common.confirm_delete_named', ['name' => $role->name]) }}" data-delete-url="{{ route('admin.roles.destroy', $role) }}" aria-label="{{ __('admin.common.delete_named', ['name' => $role->name]) }}">
                                                     <i class="fa-solid fa-trash" aria-hidden="true"></i>
                                                 </button>

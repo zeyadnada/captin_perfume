@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Role;
 
 use App\Enums\Permission as PermissionEnum;
+use App\Enums\Role as RoleEnum;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Spatie\Permission\Models\Role;
@@ -32,6 +33,7 @@ class StoreRoleRequest extends FormRequest
                 'max:125',
                 'regex:/^[a-z0-9_\-]+$/',
                 Rule::unique('roles', 'name')->where('guard_name', 'web'),
+                Rule::notIn(RoleEnum::systemNames()),
             ],
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['string', Rule::in(PermissionEnum::values())],
